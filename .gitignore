@@ -1,0 +1,11 @@
+.tools/
+__pycache__/
+*.pyc
+*.log
+tmp/
+qa/
+.env*
+!.env.example
+node_modules/
+dist/
+

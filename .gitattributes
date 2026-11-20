@@ -1,0 +1,6 @@
+* text=auto
+*.webp binary
+*.png binary
+*.pdf binary
+*.woff2 binary
+*.csv -text

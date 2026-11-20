@@ -1,0 +1,31 @@
+# Atlas de incendios del Valle de Aburrá
+
+Geovisor estático de 147 registros del inventario AMVA/SIATA, con índices ópticos, dNBR, estadísticas y láminas cartográficas antes y después de la fecha registrada.
+
+## Consulta
+
+Selecciona un incendio, el índice y el momento a cada lado del mapa. Arrastra la cortina para comparar. La pestaña Láminas AMVA permite ampliar y descargar cada composición en PDF de consulta o JPEG. La pestaña Todos los datos conserva los estadísticos y permite descargar las métricas originales.
+
+## Ejecutar en este computador
+
+Ejecuta `ABRIR_GEOVISOR.ps1` con Python disponible y visita `http://127.0.0.1:8790`.
+
+## Publicar en GitHub Pages
+
+El contenido público está en `public/`. El flujo de GitHub Actions publica esa carpeta al actualizar la rama `main`. En Settings → Pages selecciona GitHub Actions como origen. Los enlaces son relativos y funcionan en un subdirectorio de GitHub Pages.
+
+Sitio público: https://andresflorezb.github.io/geovisor-incendios-amva/
+
+Repositorio: https://github.com/AndresFlorezB/geovisor-incendios-amva
+
+## Datos y precisión
+
+Las cifras son las del atlas original. Cada observación conserva fechas, procedencia, referencia dNBR y estadísticas completas. Las capas se reproyectaron a Web Mercator con vecino más cercano y transparencia en píxeles sin datos. Los colores usan escalas fijas. El mapa satelital de fondo es de contexto y tiene fechas independientes de las observaciones. El tamaño de los píxeles no representa resolución adicional al acercar.
+
+Los PDF para consulta y las previsualizaciones están optimizados para la web. Los PDF de impresión originales se conservan en la carpeta local del atlas. Un panel sin observación indica la razón disponible en el inventario.
+
+Las cuatro ventanas negativas de dNBR corresponden a referencias previas diferentes frente a una imagen posterior fija por registro. Las ventanas del día del registro y posteriores usan el par documentado en cada observación. El visor presenta ambas fechas y separa esos grupos en la gráfica. No deben leerse como una única evolución cronológica.
+
+## Recursos
+
+Identidad AMVA aportada por el usuario y contrastada con el portal institucional. Leaflet 1.9.4 y sus licencias en `public/vendor/`. Fuente Work Sans y licencia OFL en `public/fonts/`. Fondos Esri World Imagery y CARTO/OpenStreetMap con atribución en el mapa.
