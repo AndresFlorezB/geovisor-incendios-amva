@@ -1,5 +1,7 @@
 # Atlas de incendios del Valle de Aburrá
 
+[Abrir el geovisor en línea](https://andresflorezb.github.io/geovisor-incendios-amva/)
+
 Geovisor estático de 147 registros del inventario AMVA/SIATA, con índices ópticos, dNBR, estadísticas y láminas cartográficas antes y después de la fecha registrada.
 
 ## Consulta
