@@ -1,0 +1,792 @@
+/* Guía de consulta. Estas reglas no modifican las vistas del atlas. */
+body.guide-is-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#help-open.text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  line-height: 1.25;
+}
+
+#help-open .guide-help-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: 650;
+  flex: 0 0 auto;
+}
+
+#help-open .guide-help-label {
+  font-size: .875rem;
+}
+
+#help-open.text-button::after {
+  content: none;
+}
+
+#help-dialog.quick-guide {
+  --guide-accent: #74a72b;
+  --guide-line: #dce5d8;
+  --guide-soft: #f3f7ef;
+  width: min(1180px, 94vw);
+  max-width: 1180px;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink, #203c33);
+  background: #fff;
+  border: 1px solid var(--guide-line);
+  border-radius: 12px;
+  box-shadow: 0 24px 100px #102e264d;
+  font-size: 1rem;
+  text-align: left;
+}
+
+#help-dialog.quick-guide[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#help-dialog.quick-guide::backdrop {
+  background: #102e26b3;
+  backdrop-filter: blur(4px);
+}
+
+#help-dialog.quick-guide .guide-header {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 1.25rem 1.75rem 1rem;
+  border-bottom: 1px solid var(--guide-line);
+  background: #fff;
+}
+
+#help-dialog.quick-guide .guide-brand {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 2.25rem;
+  padding-right: 3rem;
+  color: var(--forest, #143b31);
+  font-size: .875rem;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+#help-dialog.quick-guide .guide-brand img {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+#help-dialog.quick-guide .guide-brand small {
+  display: block;
+  margin-top: .1rem;
+  color: #65756e;
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+#help-dialog.quick-guide .dialog-close {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--guide-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--forest, #143b31);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+#help-dialog.quick-guide .dialog-close:hover {
+  background: var(--guide-soft);
+  border-color: #9bb786;
+}
+
+#help-dialog.quick-guide .guide-eyebrow {
+  margin: .8rem 0 .3rem;
+  color: #52762c;
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+
+#help-dialog.quick-guide #quick-guide-title {
+  margin: 0 3rem .45rem 0;
+  color: var(--forest, #143b31);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+#help-dialog.quick-guide :is(#quick-guide-title, #guide-step-title):focus {
+  outline: none;
+}
+
+#help-dialog.quick-guide #guide-intro {
+  max-width: 92ch;
+  margin: 0;
+  color: #52655a;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+#help-dialog.quick-guide .guide-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1.25rem 1.75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #9ab783 #f3f7ef;
+  scrollbar-gutter: stable;
+}
+
+#help-dialog.quick-guide .guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  align-items: start;
+  gap: 1.5rem;
+}
+
+#help-dialog.quick-guide .guide-menu {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-column: 2;
+  grid-row: 1;
+  gap: .5rem;
+  min-width: 0;
+  padding: .2rem 0;
+}
+
+#help-dialog.quick-guide .guide-step {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: .5rem .65rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--forest, #143b31);
+  text-align: left;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+#help-dialog.quick-guide .guide-step:hover {
+  border-color: var(--guide-line);
+  background: #f7faf4;
+}
+
+#help-dialog.quick-guide .guide-step[aria-current="step"],
+#help-dialog.quick-guide .guide-step[aria-current="true"],
+#help-dialog.quick-guide .guide-step[aria-selected="true"],
+#help-dialog.quick-guide .guide-step[aria-pressed="true"],
+#help-dialog.quick-guide .guide-step.is-active,
+#help-dialog.quick-guide .guide-step.current {
+  border-color: #9dbf77;
+  background: #edf5e5;
+}
+
+#help-dialog.quick-guide .guide-step-number {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid #b7c9ac;
+  border-radius: 50%;
+  color: #456337;
+  background: #fff;
+  font-size: .875rem;
+  font-weight: 650;
+  flex: 0 0 auto;
+}
+
+#help-dialog.quick-guide .guide-step[aria-current="step"] .guide-step-number,
+#help-dialog.quick-guide .guide-step[aria-current="true"] .guide-step-number,
+#help-dialog.quick-guide .guide-step[aria-selected="true"] .guide-step-number,
+#help-dialog.quick-guide .guide-step[aria-pressed="true"] .guide-step-number,
+#help-dialog.quick-guide .guide-step.is-active .guide-step-number,
+#help-dialog.quick-guide .guide-step.current .guide-step-number {
+  border-color: var(--forest, #143b31);
+  color: #fff;
+  background: var(--forest, #143b31);
+}
+
+#help-dialog.quick-guide .guide-step > span:last-child {
+  min-width: 0;
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+#help-dialog.quick-guide .guide-step small {
+  display: block;
+  margin-top: .2rem;
+  color: #5e705f;
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+#help-dialog.quick-guide .guide-content {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+#help-dialog.quick-guide .guide-step-heading {
+  margin-bottom: .85rem;
+}
+
+#help-dialog.quick-guide .guide-kicker {
+  display: block;
+  margin: 0 0 .25rem;
+  color: #577146;
+  font-size: .875rem;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+#help-dialog.quick-guide #guide-step-title {
+  margin: 0;
+  color: var(--forest, #143b31);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+
+#help-dialog.quick-guide .guide-figure {
+  min-width: 0;
+  margin: 0;
+}
+
+/* El resalte comparte el rectángulo exacto de la imagen, sin recortarla. */
+#help-dialog.quick-guide .guide-image-wrap {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  border: 1px solid #cfddc7;
+  border-radius: 7px;
+  background: #f4f7f2;
+  line-height: 0;
+  isolation: isolate;
+}
+
+#help-dialog.quick-guide #guide-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border-radius: 6px;
+}
+
+#help-dialog.quick-guide .guide-highlight {
+  position: absolute;
+  z-index: 1;
+  min-width: 10px;
+  min-height: 10px;
+  border: 3px solid #74aa21;
+  border-radius: 5px;
+  background: #9edc3412;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #25482b9e;
+  pointer-events: none;
+}
+
+#help-dialog.quick-guide #guide-marker {
+  position: absolute;
+  top: -1rem;
+  left: -.85rem;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--forest, #143b31);
+  color: #fff;
+  box-shadow: 0 1px 5px #16372740;
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1;
+}
+
+#help-dialog.quick-guide #guide-image-caption {
+  margin: .6rem 0 0;
+  color: #5e705f;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+#help-dialog.quick-guide #guide-step-copy {
+  margin: .65rem 0 1rem;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+#help-dialog.quick-guide .guide-tip {
+  margin: .65rem 0 0;
+  padding: .6rem 0 .6rem .85rem;
+  border-left: 3px solid #87b844;
+  color: #435b40;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+#help-dialog.quick-guide .guide-example {
+  margin: 1.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--guide-line);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+#help-dialog.quick-guide .guide-definitions {
+  margin-top: 1rem;
+  border-top: 1px solid var(--guide-line);
+  border-bottom: 1px solid var(--guide-line);
+  font-size: 1rem;
+}
+
+#help-dialog.quick-guide .guide-definitions summary {
+  padding: .95rem 0;
+  color: var(--forest, #143b31);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+#help-dialog.quick-guide .guide-definitions summary::marker {
+  color: #648e34;
+}
+
+#help-dialog.quick-guide .guide-definitions dl {
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: .75rem 1rem;
+  margin: 0;
+  padding: .2rem 0 1rem;
+  border: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+#help-dialog.quick-guide .guide-definitions dt {
+  color: #446c2c;
+  font-weight: 650;
+}
+
+#help-dialog.quick-guide .guide-definitions dd {
+  min-width: 0;
+  margin: 0;
+}
+
+#help-dialog.quick-guide .guide-definitions p {
+  margin: 0 0 1rem;
+  color: #52655a;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+#help-dialog.quick-guide .guide-definitions p.guide-foot {
+  font-size: 1rem !important;
+}
+
+#help-dialog.quick-guide .guide-footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1rem 1.75rem;
+  border-top: 1px solid var(--guide-line);
+  background: #f8faf6;
+}
+
+#help-dialog.quick-guide .guide-preference {
+  display: grid;
+  grid-template-columns: 1.2rem minmax(0, 1fr);
+  align-items: start;
+  gap: .15rem .6rem;
+  min-width: 0;
+  padding-block: .2rem;
+  cursor: pointer;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+
+#help-dialog.quick-guide #guide-dismiss {
+  grid-row: 1 / 3;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: .1rem 0 0;
+  accent-color: #527d32;
+  cursor: pointer;
+}
+
+#help-dialog.quick-guide .guide-preference small {
+  display: block;
+  grid-column: 2;
+  margin-top: .1rem;
+  color: #65756e;
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+#help-dialog.quick-guide .guide-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .6rem;
+  flex: 0 0 auto;
+}
+
+#help-dialog.quick-guide .guide-back,
+#help-dialog.quick-guide .guide-next,
+#help-dialog.quick-guide #guide-accept {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: .7rem 1rem;
+  border: 1px solid var(--guide-line);
+  border-radius: 5px;
+  font-size: .875rem;
+  font-weight: 550;
+  line-height: 1.35;
+  text-align: center;
+}
+
+#help-dialog.quick-guide .guide-back {
+  color: var(--forest, #143b31);
+  background: #fff;
+}
+
+#help-dialog.quick-guide .guide-next {
+  border-color: #adc98d;
+  color: #254d25;
+  background: #eaf3df;
+}
+
+#help-dialog.quick-guide #guide-accept {
+  border-color: var(--forest, #143b31);
+  background: var(--forest, #143b31);
+  color: #fff;
+}
+
+#help-dialog.quick-guide .guide-back:hover:not(:disabled) {
+  border-color: #9bb786;
+  background: #f1f6eb;
+}
+
+#help-dialog.quick-guide .guide-next:hover:not(:disabled) {
+  border-color: #82a957;
+  background: #dcecc9;
+}
+
+#help-dialog.quick-guide #guide-accept:hover {
+  background: #20533d;
+}
+
+#help-dialog.quick-guide :is(button, input, summary, a):focus-visible {
+  outline: 3px solid #82b931;
+  outline-offset: 3px;
+}
+
+#help-dialog.quick-guide button:disabled {
+  opacity: .45;
+}
+
+@media (max-width: 900px) {
+  #help-dialog.quick-guide .guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  #help-dialog.quick-guide .guide-menu {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    gap: .4rem;
+    overflow-x: auto;
+    padding: .2rem .1rem .6rem;
+    scrollbar-width: thin;
+    scrollbar-color: #9ab783 transparent;
+  }
+
+  #help-dialog.quick-guide .guide-content {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  #help-dialog.quick-guide .guide-step {
+    flex: 0 0 10.5rem;
+    gap: .5rem;
+    min-height: 3.75rem;
+    padding: .6rem .5rem;
+    border-color: var(--guide-line);
+  }
+
+  #help-dialog.quick-guide .guide-step-number {
+    width: 1.65rem;
+    height: 1.65rem;
+  }
+
+  #help-dialog.quick-guide .guide-step small {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* El inventario móvil toma como referencia esta altura de 75 px. */
+  .masthead {
+    height: 75px;
+    padding-inline: 12px;
+    gap: 10px;
+  }
+
+  .masthead .identity {
+    flex: 0 0 auto;
+  }
+
+  .masthead .identity img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .masthead .header-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    font-size: .875rem;
+    line-height: 1.25;
+  }
+
+  .masthead .header-title small {
+    display: none;
+  }
+
+  .masthead .header-actions {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .masthead .header-actions #help-open.text-button {
+    display: inline-flex;
+    width: 36px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+    border: 1px solid var(--line, #dfe6e1);
+    border-radius: 5px;
+    font-size: .875rem;
+    flex: 0 0 36px;
+  }
+
+  #help-open .guide-help-label {
+    display: none;
+  }
+
+  #help-open .guide-help-icon {
+    width: 1.3rem;
+    height: 1.3rem;
+    font-size: 1rem;
+  }
+
+  #help-dialog.quick-guide {
+    width: 94vw;
+    max-height: 92dvh;
+    border-radius: 9px;
+  }
+
+  #help-dialog.quick-guide .guide-header {
+    padding: 1rem 1rem .85rem;
+  }
+
+  #help-dialog.quick-guide .guide-brand {
+    gap: .5rem;
+    padding-right: 2.75rem;
+    font-size: .875rem;
+  }
+
+  #help-dialog.quick-guide .guide-brand img {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  #help-dialog.quick-guide .dialog-close {
+    top: .75rem;
+    right: .75rem;
+  }
+
+  #help-dialog.quick-guide .guide-eyebrow {
+    margin-top: .65rem;
+  }
+
+  #help-dialog.quick-guide #quick-guide-title {
+    margin-right: 0;
+    font-size: 1.45rem;
+    line-height: 1.2;
+  }
+
+  #help-dialog.quick-guide #guide-intro {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  #help-dialog.quick-guide .guide-body {
+    padding: 1rem;
+  }
+
+  #help-dialog.quick-guide #guide-step-title {
+    font-size: 1.2rem;
+  }
+
+  #help-dialog.quick-guide .guide-step > span:last-child,
+  #help-dialog.quick-guide .guide-step small {
+    font-size: .875rem;
+  }
+
+  #help-dialog.quick-guide .guide-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .7rem;
+    padding: .8rem 1rem;
+  }
+
+  #help-dialog.quick-guide .guide-preference {
+    grid-template-columns: 1.2rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .35rem .5rem;
+  }
+
+  #help-dialog.quick-guide #guide-dismiss {
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  #help-dialog.quick-guide .guide-preference small {
+    grid-column: 3;
+    font-size: .875rem;
+  }
+
+  #help-dialog.quick-guide .guide-footer-actions {
+    justify-content: stretch;
+    gap: .45rem;
+  }
+
+  #help-dialog.quick-guide .guide-back,
+  #help-dialog.quick-guide .guide-next,
+  #help-dialog.quick-guide #guide-accept {
+    padding: .65rem .7rem;
+    min-width: 0;
+  }
+
+  #help-dialog.quick-guide #guide-accept {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 560px) {
+  #help-dialog.quick-guide .guide-step {
+    flex-basis: 9.5rem;
+    min-height: 3.7rem;
+  }
+
+  #help-dialog.quick-guide .guide-preference {
+    grid-template-columns: 1.2rem minmax(0, 1fr);
+  }
+
+  #help-dialog.quick-guide .guide-preference small {
+    grid-column: 2;
+  }
+
+  #help-dialog.quick-guide .guide-definitions dl {
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+    column-gap: .75rem;
+  }
+}
+
+@media (max-width: 380px) {
+  #help-dialog.quick-guide .guide-footer-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #help-dialog.quick-guide #guide-accept {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-height: 560px) {
+  #help-dialog.quick-guide .guide-header {
+    padding: .8rem 1rem;
+  }
+
+  #help-dialog.quick-guide .guide-brand,
+  #help-dialog.quick-guide .guide-eyebrow,
+  #help-dialog.quick-guide #guide-intro {
+    display: none;
+  }
+
+  #help-dialog.quick-guide #quick-guide-title {
+    margin: 0 3rem 0 0;
+    font-size: 1.25rem;
+    min-height: 2rem;
+    display: flex;
+    align-items: center;
+  }
+
+  #help-dialog.quick-guide .dialog-close {
+    top: .45rem;
+    right: .65rem;
+  }
+
+  #help-dialog.quick-guide .guide-body {
+    padding-block: .8rem;
+  }
+
+  #help-dialog.quick-guide .guide-footer {
+    padding-block: .6rem;
+    gap: .45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #help-dialog.quick-guide,
+  #help-dialog.quick-guide *,
+  #help-dialog.quick-guide *::before,
+  #help-dialog.quick-guide *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

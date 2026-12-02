@@ -512,11 +512,10 @@ function bind() {
   $('chart-index').onchange = drawChart;
   $('data-index').onchange = renderTable;
   $('plate-index').onchange = renderPlates;
-  $('help-open').onclick = () => $('help-dialog').showModal();
   $('export-event').onclick = exportEvent;
   $('export-all').onclick = () => { const a = node('a'); a.href = catalog.metricsCsv || 'data/METRICAS_INDICES_147_INCENDIOS.csv'; a.download = 'METRICAS_INDICES_147_INCENDIOS.csv'; a.click(); };
   $('share-link').onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('Enlace copiado con el registro y las capas seleccionadas.'); } catch { toast('Copia la dirección del navegador para compartir esta vista.'); } };
-  for (const id of ['help-dialog', 'image-dialog']) $(id).addEventListener('click', (event) => { if (event.target === $(id)) { const rect = $(id).getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $(id).close(); } });
+  $('image-dialog').addEventListener('click', (event) => { if (event.target === $('image-dialog')) { const rect = $('image-dialog').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('image-dialog').close(); } });
   window.addEventListener('hashchange', () => { const id = readHash(); syncSelectors(); setView(state.view); selectEvent(id); });
   window.addEventListener('resize', drawChart);
   document.querySelectorAll('[role="tab"]').forEach((tab, i, tabs) => tab.addEventListener('keydown', (e) => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; next.click(); next.focus(); }));

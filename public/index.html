@@ -10,15 +10,17 @@
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/quick-guide.css">
   <script defer src="vendor/leaflet/leaflet.js"></script>
   <script type="module" src="assets/app.js"></script>
+  <script type="module" src="assets/quick-guide.js"></script>
 </head>
 <body>
   <a class="skip" href="#workspace">Saltar al mapa</a>
   <header class="masthead">
     <a class="identity" href="#" aria-label="Atlas de incendios, inicio"><img src="brand/amva.png" alt="Área Metropolitana del Valle de Aburrá"><span>Área Metropolitana<small>Valle de Aburrá</small></span></a>
     <span class="header-title">Atlas de incendios<small>Unidad de Gestión del Riesgo</small></span>
-    <nav class="header-actions" aria-label="Consulta"><button class="text-button" id="help-open">Cómo leer el atlas</button><button class="outline-button" id="share-link">Compartir vista <span aria-hidden="true">↗</span></button></nav>
+    <nav class="header-actions" aria-label="Consulta"><button class="text-button" id="help-open" aria-haspopup="dialog" aria-controls="help-dialog" aria-label="Abrir guía rápida"><span class="guide-help-icon" aria-hidden="true">?</span><span class="guide-help-label">Guía rápida</span></button><button class="outline-button" id="share-link">Compartir vista <span aria-hidden="true">↗</span></button></nav>
   </header>
   <main class="shell" id="workspace">
     <aside class="directory" aria-label="Buscar registros de incendio">
@@ -46,7 +48,39 @@
       <footer class="workspace-footer"><span>Área Metropolitana del Valle de Aburrá · SIATA</span><span>Sentinel-2 / Landsat · Búsqueda de imágenes ±7 días</span></footer>
     </section>
   </main>
-  <dialog id="help-dialog"><form method="dialog"><button class="dialog-close" aria-label="Cerrar explicación">×</button></form><span class="eyebrow">UNA GUÍA PARA EMPEZAR</span><h2>El cambio se entiende<br> mirando las fechas.</h2><p>Elige un registro de incendio y compara dos momentos o dos índices del mismo terreno. Mueve la cortina para descubrir lo que hay a cada lado.</p><dl><dt>NDVI</dt><dd>Ayuda a leer el verdor de la vegetación.</dd><dt>SAVI</dt><dd>También describe el verdor, con un ajuste por el suelo que queda visible.</dd><dt>NDII</dt><dd>Da una pista sobre la humedad de la vegetación. También puede cambiar por el suelo y las hojas visibles.</dd><dt>NBR</dt><dd>Describe el estado de la vegetación y el suelo en una imagen.</dd><dt>dNBR</dt><dd>Es NBR de la referencia previa menos NBR de la imagen comparada. Un valor positivo indica que NBR bajó entre esas dos fotos. La ficha muestra ambas fechas. En los cuatro periodos anteriores cambia la referencia de antes y se mantiene fija la foto posterior: así vemos cuánto influye la referencia elegida. Los puntos del día del registro y posteriores corresponden a otros pares. Por eso los dos grupos se presentan separados en la gráfica y no deben leerse como una sola evolución en el tiempo.</dd></dl><p>Los valores se calculan en el área visible. La resolución es de 20 m para Sentinel-2 y 30 m para Landsat. Una fecha de registro puede ser una visita posterior al fuego. Los mapas y los índices ayudan a orientar la revisión en campo.</p><p class="guide-foot">Los colores de cada índice mantienen una escala fija entre fechas. Al comparar índices diferentes, revisa ambas leyendas.</p></dialog>
+  <dialog id="help-dialog" class="quick-guide" aria-labelledby="quick-guide-title" aria-describedby="guide-intro">
+    <header class="guide-header">
+      <div class="guide-brand"><img src="brand/amva.png" alt="Área Metropolitana del Valle de Aburrá"><span>Atlas de incendios<small>Unidad de Gestión del Riesgo</small></span></div>
+      <button type="button" id="guide-close" class="dialog-close" aria-label="Cerrar guía rápida">×</button>
+      <p class="guide-eyebrow">UNA GUÍA PARA EMPEZAR</p>
+      <h2 id="quick-guide-title" tabindex="-1">Bienvenido al Atlas de incendios</h2>
+      <p id="guide-intro">Encuentra un registro, compara sus imágenes y consulta los resultados. Estos seis pasos te muestran dónde está cada herramienta.</p>
+    </header>
+    <div class="guide-body">
+      <div class="guide-layout">
+        <nav class="guide-menu" aria-label="Pasos de la guía rápida">
+        <button type="button" class="guide-step" data-guide-step="0" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">1</span><span><strong>Busca un registro</strong><small>Lugar, año y municipio</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="1" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">2</span><span><strong>Compara imágenes</strong><small>Dos lados, un mismo terreno</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="2" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">3</span><span><strong>Revisa las fechas</strong><small>La toma real de cada imagen</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="3" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">4</span><span><strong>Consulta las cifras</strong><small>Valores y cobertura útil</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="4" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">5</span><span><strong>Descarga resultados</strong><small>Láminas, imágenes y datos</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="5" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">6</span><span><strong>Comparte tu vista</strong><small>El enlace de la consulta</small></span></button>
+        </nav>
+        <section id="guide-content" class="guide-content" aria-labelledby="guide-step-title">
+          <div class="guide-step-heading"><span id="guide-step-count" class="guide-kicker" role="status" aria-live="polite" aria-atomic="true">Paso 1 de 6</span><h3 id="guide-step-title" tabindex="-1"></h3></div>
+          <p id="guide-step-copy"></p>
+          <figure class="guide-figure"><div class="guide-image-wrap"><img id="guide-image" width="1763" height="1070" decoding="async" alt=""><div id="guide-highlight" class="guide-highlight" aria-hidden="true"><span id="guide-marker">1</span></div></div><figcaption id="guide-image-caption"></figcaption></figure>
+          <p id="guide-step-tip" class="guide-tip"></p>
+        </section>
+      </div>
+      <p class="guide-example">Ejemplo de navegación: Picacho, ficha 114. Las mismas herramientas permiten consultar los demás registros.</p>
+      <details class="guide-definitions"><summary>Qué significan los índices y cómo se interpretan</summary><dl><dt>NDVI</dt><dd>Ayuda a leer el verdor de la vegetación.</dd><dt>SAVI</dt><dd>También describe el verdor, con un ajuste por el suelo que queda visible.</dd><dt>NDII</dt><dd>Da una pista sobre la humedad de la vegetación. También puede cambiar por el suelo y las hojas visibles.</dd><dt>NBR</dt><dd>Describe el estado de la vegetación y el suelo en una imagen.</dd><dt>dNBR</dt><dd>Es NBR de la referencia previa menos NBR de la imagen comparada. Un valor positivo indica que NBR bajó entre esas dos fotos. La ficha muestra ambas fechas. En los cuatro periodos anteriores cambia la referencia de antes y se mantiene fija la foto posterior: así vemos cuánto influye la referencia elegida. Los puntos del día del registro y posteriores corresponden a otros pares. Por eso los dos grupos se presentan separados en la gráfica y no deben leerse como una sola evolución en el tiempo.</dd></dl><p>Los valores se calculan en el área visible. La resolución es de 20 m para Sentinel-2 y 30 m para Landsat. Una fecha de registro puede ser una visita posterior al fuego. Los mapas y los índices ayudan a orientar la revisión en campo.</p><p class="guide-foot">Los colores de cada índice mantienen una escala fija entre fechas. Al comparar índices diferentes, revisa ambas leyendas.</p></details>
+    </div>
+    <footer class="guide-footer">
+      <label class="guide-preference"><input type="checkbox" id="guide-dismiss"><span>No volver a mostrar al iniciar<small>En este navegador</small></span></label>
+      <div class="guide-footer-actions"><button type="button" id="guide-prev" class="guide-back" aria-controls="guide-content">Anterior</button><button type="button" id="guide-next" class="guide-next" aria-controls="guide-content">Siguiente</button><button type="button" id="guide-accept" class="primary-button">Explorar el atlas</button></div>
+    </footer>
+  </dialog>
   <dialog id="image-dialog"><form method="dialog"><button class="dialog-close" aria-label="Cerrar lámina">×</button></form><img id="full-plate" alt="Lámina AMVA ampliada"></dialog>
   <div id="toast" role="status" hidden></div>
   <noscript>Activa JavaScript para explorar el geovisor. Las láminas PDF se encuentran en la carpeta media de este sitio.</noscript>
