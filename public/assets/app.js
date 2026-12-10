@@ -13,6 +13,24 @@ const cache = new Map();
 const overlays = { left: null, right: null };
 let catalog, map, boundary, allEvents, currentBase, pending = 0, timer;
 
+const RADAR_PORTAL = 'https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/';
+function radarPortalURL(id, view) {
+  const parsed = Number(id), fid = Number.isInteger(parsed) && parsed > 0 && parsed <= 147 ? parsed : 129;
+  const target = new URL(RADAR_PORTAL);
+  target.hash = new URLSearchParams({ registro: String(fid), vista: view === 'aprender' ? 'aprender' : 'explorar' });
+  return target.href;
+}
+function syncPortalNavigation() {
+  const fromHash = new URLSearchParams(location.hash.slice(1)).get('incendio');
+  const id = state.event?.id ?? fromHash;
+  const radar = $('portal-radar'), learn = $('portal-radar-learn');
+  radar.href = radarPortalURL(id, 'explorar'); learn.href = radarPortalURL(id, 'aprender');
+  const fid = new URL(radar.href).hash.match(/registro=(\d+)/)?.[1] || '129';
+  radar.setAttribute('aria-label', `Explorar el radar del registro ${fid}`);
+  learn.setAttribute('aria-label', `Aprender a leer el radar con el registro ${fid}`);
+  $('portal-selected-record').textContent = `Mismo registro · FID ${String(fid).padStart(3, '0')}.`;
+}
+
 function node(tag, text, cls) {
   const el = document.createElement(tag);
   if (text !== undefined && text !== null) el.textContent = text;
@@ -43,6 +61,7 @@ function writeHash() {
   if (!state.event) return;
   const data = new URLSearchParams({ incendio: state.event.id, a: state.leftIndex, b: state.rightIndex, antes: state.leftPeriod, despues: state.rightPeriod, vista: state.view });
   history.replaceState(null, '', `#${data}`);
+  syncPortalNavigation();
 }
 
 function readHash() {
@@ -497,6 +516,7 @@ function exportEvent() {
 }
 
 function bind() {
+  $('portal-optical').addEventListener('click', (event) => { event.preventDefault(); $('workspace').scrollIntoView({ block: 'start' }); });
   ['search', 'year-filter', 'town-filter'].forEach((id) => $(id).addEventListener(id === 'search' ? 'input' : 'change', drawDirectory));
   $('reset-filter').onclick = () => { ['search', 'year-filter', 'town-filter'].forEach((id) => { $(id).value = ''; }); drawDirectory(); };
   for (const [id, key] of [['left-index', 'leftIndex'], ['right-index', 'rightIndex'], ['left-period', 'leftPeriod'], ['right-period', 'rightPeriod']]) $(id).onchange = () => { state[key] = $(id).value; updateComparison(); };
@@ -540,4 +560,5 @@ async function start() {
   }
 }
 
+syncPortalNavigation();
 start();

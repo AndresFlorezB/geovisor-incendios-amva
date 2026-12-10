@@ -12,6 +12,12 @@ La bienvenida presenta una guía rápida ilustrada de seis pasos: buscar un regi
 
 Selecciona un incendio, el índice y el momento a cada lado del mapa. Arrastra la cortina para comparar. La pestaña Láminas AMVA permite ampliar y descargar cada composición en PDF de consulta o JPEG. La pestaña Todos los datos conserva los estadísticos y permite descargar las métricas originales.
 
+La navegación superior reúne **Índices ópticos**, **Radar** y **Aprender a leer el radar**. Los dos accesos al radar conservan el FID seleccionado: abren la misma ficha en la comparación o en el recorrido explicativo. Cuando todavía no se ha elegido una ficha, el acceso utiliza el registro 129.
+
+[Abrir radar y recorrido explicativo](https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/)
+
+El radar compara el eco del satélite antes y después, con sus fechas y su cobertura. Complementa la lectura de los índices ópticos; sus valores no son una medida directa del agua ni una clase de severidad del incendio.
+
 ## Ejecutar en este computador
 
 Ejecuta `ABRIR_GEOVISOR.ps1` con Python disponible y visita `http://127.0.0.1:8790`.

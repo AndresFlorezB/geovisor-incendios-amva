@@ -11,8 +11,9 @@
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/quick-guide.css">
+  <link rel="stylesheet" href="assets/portal-navigation.css?v=20261210">
   <script defer src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="assets/app.js"></script>
+  <script type="module" src="assets/app.js?v=20261210-portal"></script>
   <script type="module" src="assets/quick-guide.js"></script>
 </head>
 <body>
@@ -22,6 +23,14 @@
     <span class="header-title">Atlas de incendios<small>Unidad de Gestión del Riesgo</small></span>
     <nav class="header-actions" aria-label="Consulta"><button class="text-button" id="help-open" aria-haspopup="dialog" aria-controls="help-dialog" aria-label="Abrir guía rápida"><span class="guide-help-icon" aria-hidden="true">?</span><span class="guide-help-label">Guía rápida</span></button><button class="outline-button" id="share-link">Compartir vista <span aria-hidden="true">↗</span></button></nav>
   </header>
+  <section class="portal-switcher" aria-label="Acceso a los productos del geoportal">
+    <nav class="portal-products" aria-label="Óptico y radar">
+      <a id="portal-optical" class="portal-product-current" href="#workspace" aria-current="page">Índices ópticos</a>
+      <a id="portal-radar" href="https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/#registro=129&amp;vista=explorar">Radar</a>
+      <a id="portal-radar-learn" href="https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/#registro=129&amp;vista=aprender">Aprender a leer el radar</a>
+    </nav>
+    <p>Otra mirada al mismo lugar: en <strong>Radar</strong> se compara el eco del satélite antes y después. El recorrido explica sus imágenes y sus límites. <span id="portal-selected-record">Se abre la ficha seleccionada.</span></p>
+  </section>
   <main class="shell" id="workspace">
     <aside class="directory" aria-label="Buscar registros de incendio">
       <div class="directory-head"><span class="eyebrow">EL TERRITORIO EN EL TIEMPO</span><h1>Una mirada<br> al antes y después<span>.</span></h1><p>Imágenes, índices y cartografía de los incendios de cobertura vegetal.</p><div class="inventory-total"><strong id="inventory-count">147</strong><span>registros del inventario<small>2017–2026 · AMVA / SIATA</small></span></div></div>
