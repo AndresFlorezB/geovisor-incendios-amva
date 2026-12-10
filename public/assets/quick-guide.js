@@ -140,4 +140,5 @@ if (requested) {
   url.searchParams.delete('guia');
   history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
 }
-if (requested || !isDismissed()) openGuide(true);
+// La introducción pública presenta el propósito; la guía de botones se abre a petición.
+if (requested) openGuide(true);

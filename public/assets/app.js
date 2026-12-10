@@ -1,6 +1,14 @@
 const $ = (id) => document.getElementById(id);
 const PERIODS = ['-60', '-30', '-15', '-7', '0', '7', '15', '30'];
 const INDEX_IDS = ['dNBR', 'NDVI', 'SAVI', 'NBR', 'NDII'];
+const INDEX_NAMES = {NDVI:'Verdor · NDVI',SAVI:'Verdor y suelo · SAVI',NDII:'Señal de humedad · NDII',NBR:'Vegetación y suelo · NBR',dNBR:'Cambio entre dos imágenes · dNBR'};
+const READINGS = {
+  NDVI:{name:'NDVI · índice de vegetación de diferencia normalizada',definition:'Combina la luz roja con el infrarrojo cercano, invisible al ojo, para dar una pista sobre el verdor. Un valor más alto suele acompañar vegetación más verde o densa.',fall:'La caída es compatible con una menor señal de vegetación verde. También puede influir cuánto suelo queda visible.',rise:'El aumento es compatible con una mayor señal de vegetación verde; no demuestra por sí solo una recuperación completa.'},
+  SAVI:{name:'SAVI · índice de vegetación ajustado por suelo',definition:'También observa el verdor, reduciendo parte de la influencia del suelo visible. Es útil cuando las plantas no cubren todo el terreno.',fall:'La caída puede acompañar menos cobertura verde o más suelo expuesto. SAVI no mide directamente el agua de las plantas.',rise:'El aumento puede acompañar más cobertura verde. Para hablar de agua en la vegetación conviene revisar también la señal de NDII.'},
+  NDII:{name:'NDII · índice infrarrojo de diferencia normalizada',definition:'Compara dos franjas de luz invisibles al ojo: infrarrojo cercano y onda corta 1. Es sensible al contenido de agua y a la estructura de la vegetación, además del suelo visible.',fall:'La caída puede ser compatible con menor contenido de agua en la vegetación, pero también con pérdida de hojas o cambios del suelo. No cuantifica cuánta agua se perdió.',rise:'El aumento puede acompañar una mayor señal de humedad o cambios de cobertura. Hace falta mirar las imágenes y el contexto para distinguirlos.'},
+  NBR:{name:'NBR · índice normalizado de área quemada',definition:'Combina dos franjas de luz invisibles, infrarrojo cercano y onda corta 2, para describir contrastes de vegetación y suelo. Una imagen aislada no confirma que haya ocurrido una quema.',fall:'La caída es compatible con un cambio de vegetación y suelo, como el que puede producir un incendio. La imagen previa y el contexto ayudan a comprobarlo.',rise:'El aumento puede acompañar cambios de vegetación, humedad o suelo; no demuestra por sí solo recuperación.'},
+  dNBR:{name:'dNBR · diferencia del índice NBR',definition:'NBR combina dos bandas infrarrojas sensibles a vegetación y suelo. dNBR resta NBR de la imagen comparada al de la referencia anterior. Un resultado positivo indica que NBR bajó entre esas dos imágenes.',fall:'',rise:''}
+};
 const periodName = (p) => Number(p) === 0 ? 'Día del registro' : `${Math.abs(Number(p))} días ${Number(p) < 0 ? 'antes' : 'después'}`;
 const shortPeriod = (p) => Number(p) === 0 ? 'Día 0' : `${Number(p) > 0 ? '+' : '−'}${Math.abs(Number(p))} días`;
 const fmt = (n, decimals = 3) => n === null || n === undefined || n === '' || !Number.isFinite(Number(n)) ? '—' : new Intl.NumberFormat('es-CO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(Number(n));
@@ -29,6 +37,9 @@ function syncPortalNavigation() {
   radar.setAttribute('aria-label', `Explorar el radar del registro ${fid}`);
   learn.setAttribute('aria-label', `Aprender a leer el radar con el registro ${fid}`);
   $('portal-selected-record').textContent = `Mismo registro · FID ${String(fid).padStart(3, '0')}.`;
+  $('portal-intro').href = `inicio.html#incendio=${fid}`;
+  $('portal-optical-learn').href = `aprender-optico.html#incendio=${fid}&indice=${state.leftIndex}`;
+  $('read-optical-story').href = $('portal-optical-learn').href;
 }
 
 function node(tag, text, cls) {
@@ -76,7 +87,7 @@ function readHash() {
 
 function setSelectors() {
   ['left-index', 'right-index', 'chart-index', 'plate-index', 'data-index'].forEach((id) => {
-    INDEX_IDS.forEach((index) => option($(id), index, index));
+    INDEX_IDS.forEach((index) => option($(id), index, INDEX_NAMES[index]));
   });
   ['left-period', 'right-period'].forEach((id) => PERIODS.forEach((p) => option($(id), p, periodName(p))));
   const years = [...new Set(catalog.events.map((e) => e.date.slice(0, 4)))].sort().reverse();
@@ -191,6 +202,7 @@ function clearResults(message, loading = true) {
   $('chart-caption').textContent = message;
   $('chart-description').textContent = message;
   $('map-loading').hidden = !loading;
+  $('reading-comparison').textContent = message;
 }
 
 async function selectEvent(id) {
@@ -273,7 +285,32 @@ function updateComparison() {
   clipLayers();
   renderLegend();
   renderTimeline();
+  renderCitizenReading();
   writeHash();
+}
+
+function renderCitizenReading() {
+  const a=row('left'),b=row('right'),ia=state.leftIndex,ib=state.rightIndex;
+  const defA=READINGS[ia],defB=READINGS[ib];
+  $('reading-title').textContent=ia===ib?defA.name:'Dos índices: dos preguntas distintas';
+  $('reading-definition').textContent=ia===ib?defA.definition:`A · ${defA.name}. ${defA.definition} B · ${defB.name}. ${defB.definition}`;
+  let text='';
+  if(!a?.available||!b?.available||a.stats?.mean==null||b.stats?.mean==null)text='Una de las imágenes no tiene información útil para esta ventana. La ausencia de datos no significa ausencia de vegetación ni de daño.';
+  else if(ia!==ib)text='Se comparan variables diferentes. Aunque los colores se parezcan, no tienen el mismo significado. Revisa la leyenda de cada lado y compara cada índice consigo mismo en otra fecha.';
+  else if(ia==='dNBR') {
+    text=`A resta NBR del ${numericDate(a.date)} al de la referencia del ${numericDate(a.referenceDate)}; su promedio es ${fmt(a.stats.mean)}. B usa la referencia del ${numericDate(b.referenceDate)} y la imagen del ${numericDate(b.date)}; su promedio es ${fmt(b.stats.mean)}.`;
+    if(Number(state.leftPeriod)<0&&Number(state.rightPeriod)<0)text+=' Las etiquetas de días anteriores indican qué referencia se eligió: no son mediciones del daño antes del fuego.';
+  } else {
+    const av=Number(a.stats?.mean),bv=Number(b.stats?.mean);
+    text=`El promedio de la parte observada es ${fmt(av)} en A (${numericDate(a.date)}) y ${fmt(bv)} en B (${numericDate(b.date)}). `;
+    if(a.date===b.date)text+='Las dos ventanas eligieron la misma toma; no son dos observaciones independientes.';
+    else if(b.date<a.date)text+='B es una imagen anterior a A. Conviene ordenar las fechas reales antes de interpretar una subida o una caída.';
+    else if(Math.abs(bv-av)<.001)text+='Los promedios son muy parecidos a esta precisión. Revisa también la variación de los cuadros.';
+    else text+=bv<av?defA.fall:defA.rise;
+  }
+  $('reading-comparison').textContent=text;
+  const sameSensor=a?.sensor&&b?.sensor&&a.sensor===b.sensor;
+  $('reading-caution').textContent=`Cada promedio reúne sólo los cuadros válidos de su imagen: pueden ser partes distintas del lugar. ${sameSensor?'Las dos imágenes indican el mismo sensor, pero eso no elimina efectos de nubes, sombras, relieve o estación del año.':'Revisa si cambió el sensor; los tamaños de cuadro y las respuestas de las bandas pueden ser diferentes.'} Los índices comparten bandas de luz: su coincidencia ayuda a interpretar, pero no equivale a varias pruebas independientes. En dNBR también importa qué imagen se escogió como referencia. Las fechas del inventario pueden corresponder a seguimientos.`;
 }
 
 function renderStats(side, obs) {
@@ -305,8 +342,11 @@ function renderStats(side, obs) {
   fill.style.width = `${Math.min(100, Math.max(0, Number(obs.stats.coverage) || 0))}%`;
   track.append(fill);
   coverage.append(track, node('strong', `${fmt(obs.stats.coverage, 1)} %`));
-  container.append(metrics, coverage);
-  container.append(node('p', `Mitad central · ${fmt(obs.stats.p25)} a ${fmt(obs.stats.p75)}. Extremos P05 / P95 · ${fmt(obs.stats.p05)} / ${fmt(obs.stats.p95)}.`, 'reference-note'));
+  const average=node('p',null,'citizen-average');average.append(node('strong',fmt(obs.stats.mean)),node('span','Promedio de los cuadros con información'));
+  const more=node('details',null,'citizen-stat-details');more.append(node('summary','Ver mínimos, máximos y variación'),metrics);
+  more.append(node('p','El mínimo y el máximo son los extremos. La mediana deja la mitad de los cuadros a cada lado. La desviación estándar resume cuánto se alejan del promedio: cuanto mayor sea, más diferentes son los valores dentro del área.','reference-note'));
+  more.append(node('p',`Los percentiles ordenan los valores: el 25 % queda por debajo de P25 y el 75 % por debajo de P75. Esa mitad central va de ${fmt(obs.stats.p25)} a ${fmt(obs.stats.p75)}. P05 y P95 dejan el 5 % y el 95 % por debajo: ${fmt(obs.stats.p05)} / ${fmt(obs.stats.p95)}.`,'reference-note'));
+  container.append(average,coverage,more);
   if (obs.stats.n < 10 || obs.stats.coverage < 60) container.append(node('p', 'Pocos píxeles o parte del área visible. El promedio describe esa fracción del lugar.', 'stat-warning'));
 }
 
@@ -319,9 +359,9 @@ function renderLegend() {
     const title = node('div', null, 'legend-title');
     title.append(node('b', side), node('span', index === 'dNBR' ? 'dNBR · cambio de NBR' : index));
     const colors = node('div', null, 'legend-colors');
-    (spec?.colors || []).forEach((color) => { const swatch = node('i'); swatch.style.backgroundColor = color; colors.append(swatch); });
+    (spec?.colors || []).forEach((color,i) => { const swatch = node('i'); swatch.style.backgroundColor = color; if(index==='dNBR'){const breaks=spec.breaks;const range=i===0?`Menor que ${fmt(breaks[0],2)}`:i===spec.colors.length-1?`Desde ${fmt(breaks.at(-1),2)}`:`Desde ${fmt(breaks[i-1],2)} hasta menos de ${fmt(breaks[i],2)}`;swatch.title=range;swatch.setAttribute('role','img');swatch.setAttribute('aria-label',range);} colors.append(swatch); });
     const ticks = node('div', null, 'legend-ticks');
-    (index === 'dNBR' ? ['< −0,25', '0,10', '≥ 0,66'] : ['−1', '0', '1']).forEach((t) => ticks.append(node('span', t)));
+    (index === 'dNBR' ? ['< −0,25', '≥ 0,66'] : ['−1', '0', '1']).forEach((t) => ticks.append(node('span', t)));
     el.append(title, colors, ticks);
     frag.append(el);
   }

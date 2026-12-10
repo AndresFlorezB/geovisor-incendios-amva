@@ -6,13 +6,19 @@ Geovisor estático de 147 registros del inventario AMVA/SIATA, con índices ópt
 
 ## Consulta
 
-La bienvenida presenta una guía rápida ilustrada de seis pasos: buscar un registro, comparar imágenes con la cortina, revisar las fechas reales, consultar estadísticas, descargar resultados y compartir una vista. Puede reabrirse desde **Guía rápida** (el botón **?** en pantallas pequeñas). La opción **No volver a mostrar al iniciar** guarda la preferencia sólo en ese navegador; no requiere una cuenta ni envía la elección a un servidor. Si el navegador restringe el almacenamiento, la ayuda continúa funcionando.
+La entrada sin una ficha seleccionada abre **Conocer el geoportal**, una introducción con diagramas de luz y radar, preguntas para elegir un recorrido, ejemplos de navegación y un glosario desplegable. Los enlaces a fichas concretas siguen abriendo directamente sus mapas.
+
+[Introducción interactiva](https://andresflorezb.github.io/geovisor-incendios-amva/inicio.html) · [Recorrido de índices ópticos](https://andresflorezb.github.io/geovisor-incendios-amva/aprender-optico.html#incendio=114) · [Recorrido de radar](https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/#registro=114&vista=aprender)
+
+El recorrido óptico explica NDVI, SAVI, NDII, NBR y dNBR con imágenes y valores originales, fechas reales y comparaciones de la misma zona. La ayuda **En palabras sencillas** del mapa cambia al elegir índice o momento. Muestra primero el significado y el promedio; mínimos, máximos, variación y percentiles permanecen disponibles como detalle. Los números no se presentan como porcentajes de vegetación o agua ni como predicciones de ignición.
+
+La guía rápida ilustrada de seis pasos se abre desde **Guía rápida** (el botón **?** en pantallas pequeñas) o mediante el enlace directo siguiente. Explica buscar, comparar, revisar fechas, consultar cifras, descargar y compartir. Los recorridos de lectura complementan esta guía de herramientas.
 
 [Abrir directamente la guía rápida](https://andresflorezb.github.io/geovisor-incendios-amva/?guia=1)
 
 Selecciona un incendio, el índice y el momento a cada lado del mapa. Arrastra la cortina para comparar. La pestaña Láminas AMVA permite ampliar y descargar cada composición en PDF de consulta o JPEG. La pestaña Todos los datos conserva los estadísticos y permite descargar las métricas originales.
 
-La navegación superior reúne **Índices ópticos**, **Radar** y **Aprender a leer el radar**. Los dos accesos al radar conservan el FID seleccionado: abren la misma ficha en la comparación o en el recorrido explicativo. Cuando todavía no se ha elegido una ficha, el acceso utiliza el registro 129.
+La navegación superior reúne **Conocer el geoportal**, **Índices ópticos**, **Aprender a leer los índices**, **Radar** y **Aprender a leer el radar**. Los accesos conservan el número de ficha seleccionado. Son visores conectados, con sus propias variables y escalas; los índices ópticos y el radar no se combinan en una sola magnitud.
 
 [Abrir radar y recorrido explicativo](https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/)
 

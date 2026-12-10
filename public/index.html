@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>if(!location.hash&&!new URLSearchParams(location.search).has('guia')&&!new URLSearchParams(location.search).has('visor'))location.replace('inicio.html');</script>
   <meta name="theme-color" content="#143b31">
   <meta name="description" content="Explore los registros de incendios del Valle de Aburrá. Compare índices, imágenes previas y posteriores, estadísticas y cartografía con una cortina interactiva.">
   <title>Atlas de incendios | Valle de Aburrá</title>
@@ -11,10 +12,11 @@
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/quick-guide.css">
-  <link rel="stylesheet" href="assets/portal-navigation.css?v=20261210">
+  <link rel="stylesheet" href="assets/portal-navigation.css?v=20261209-ciudadano">
+  <link rel="stylesheet" href="assets/lectura-ciudadana.css?v=20261209">
   <script defer src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="assets/app.js?v=20261210-portal"></script>
-  <script type="module" src="assets/quick-guide.js"></script>
+  <script type="module" src="assets/app.js?v=20261209-ciudadano"></script>
+  <script type="module" src="assets/quick-guide.js?v=20261209-ciudadano"></script>
 </head>
 <body>
   <a class="skip" href="#workspace">Saltar al mapa</a>
@@ -25,11 +27,13 @@
   </header>
   <section class="portal-switcher" aria-label="Acceso a los productos del geoportal">
     <nav class="portal-products" aria-label="Óptico y radar">
+      <a id="portal-intro" href="inicio.html#incendio=114">Conocer el geoportal</a>
       <a id="portal-optical" class="portal-product-current" href="#workspace" aria-current="page">Índices ópticos</a>
+      <a id="portal-optical-learn" href="aprender-optico.html#incendio=114">Aprender a leer los índices</a>
       <a id="portal-radar" href="https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/#registro=129&amp;vista=explorar">Radar</a>
       <a id="portal-radar-learn" href="https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/#registro=129&amp;vista=aprender">Aprender a leer el radar</a>
     </nav>
-    <p>Otra mirada al mismo lugar: en <strong>Radar</strong> se compara el eco del satélite antes y después. El recorrido explica sus imágenes y sus límites. <span id="portal-selected-record">Se abre la ficha seleccionada.</span></p>
+    <p>El visor óptico observa la luz reflejada; el radar observa un eco. Los recorridos explican cada mirada con ejemplos. <span id="portal-selected-record">Se abre la ficha seleccionada.</span></p>
   </section>
   <main class="shell" id="workspace">
     <aside class="directory" aria-label="Buscar registros de incendio">
@@ -44,6 +48,7 @@
       <div class="view-bar"><div class="view-tabs" role="tablist" aria-label="Forma de consultar el incendio"><button role="tab" id="map-tab" aria-selected="true" aria-controls="map-view" data-view="map">Geovisor</button><button role="tab" id="plates-tab" aria-selected="false" aria-controls="plates-view" data-view="plates">Láminas AMVA</button><button role="tab" id="data-tab" aria-selected="false" aria-controls="data-view" data-view="data">Todos los datos</button></div><button id="export-event" class="text-button">Descargar datos CSV</button></div>
       <section id="map-view" role="tabpanel" aria-labelledby="map-tab">
         <div class="compare-controls"><div class="side-select side-a"><span class="side-tag">A</span><label>Índice izquierdo<select id="left-index"></select></label><label>Momento<select id="left-period"></select></label></div><button class="swap-button" id="swap" aria-label="Intercambiar las capas izquierda y derecha">⇄</button><div class="side-select side-b"><span class="side-tag">B</span><label>Índice derecho<select id="right-index"></select></label><label>Momento<select id="right-period"></select></label></div></div>
+        <section id="citizen-reading" class="citizen-reading" aria-labelledby="reading-title"><p class="eyebrow">EN PALABRAS SENCILLAS</p><h3 id="reading-title">Qué estás comparando</h3><p id="reading-definition">Elige un índice para conocer qué representa.</p><p id="reading-comparison"></p><details><summary>Qué revisar antes de sacar una conclusión</summary><p id="reading-caution"></p><p>Los números son índices, no porcentajes de agua o vegetación. Un índice bajo no predice por sí solo un incendio. Los colores se leen con su leyenda y no se comparan directamente entre índices diferentes.</p></details><a id="read-optical-story" href="aprender-optico.html#incendio=114">Entender este índice con un ejemplo</a></section>
         <div class="map-stage" id="map-stage"><div id="map" role="region" aria-label="Mapa con cortina para comparar las capas A y B"></div><div class="map-toolbar"><button id="fit-event" title="Acercar al incendio" aria-label="Acercar al incendio">⌖</button><button id="fit-all" title="Ver todo el inventario" aria-label="Ver todo el inventario">▦</button><button id="fullscreen" title="Ampliar mapa" aria-label="Ampliar mapa">⛶</button></div><div class="basemap-switch"><label for="basemap" class="sr-only">Mapa de fondo</label><select id="basemap"><option value="satellite">Satélite</option><option value="streets">Mapa claro</option><option value="none">Sin fondo</option></select></div><div class="layer-label left-layer-label"><b>A</b><span id="left-map-label">—</span></div><div class="layer-label right-layer-label"><b>B</b><span id="right-map-label">—</span></div><div class="swipe-line" id="swipe-line"><span aria-hidden="true">‹ ›</span></div><input type="range" class="swipe-input" id="swipe" min="0" max="100" step="1" value="50" aria-label="Posición de la cortina de comparación"><div class="map-empty" id="left-empty" hidden></div><div class="map-empty right-empty" id="right-empty" hidden></div><div class="map-bottom"><div class="opacity-box"><label for="opacity">Color del índice</label><input id="opacity" type="range" min="10" max="100" value="85" aria-label="Opacidad de los índices"></div><div class="legend" id="legend"></div></div><div class="loading-map" id="map-loading" hidden>Cargando las capas…</div></div>
         <div class="map-caption"><span>Arrastra la cortina para comparar. Puedes mover y acercar el mapa.</span><span>La imagen de fondo es de contexto.</span></div>
         <div class="time-strip"><div class="time-title"><strong>Recorrer las fechas</strong><label for="timeline-side">Aplicar a<select id="timeline-side"><option value="right">B · derecha</option><option value="left">A · izquierda</option></select></label></div><div id="timeline" class="timeline" aria-label="Fechas antes y después del registro"></div></div>
