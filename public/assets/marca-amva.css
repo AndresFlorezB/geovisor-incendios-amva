@@ -252,3 +252,22 @@ select{border-radius:10px;border-color:#CFD8CC}
 /* Guía rápida: píldoras sobre el encabezado verde */
 .guide-header .guide-eyebrow{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.32)}
 .guide-kicker{align-self:flex-start;width:max-content}
+/* Ajustes de contraste (revisión de accesibilidad WCAG 2 AA) */
+.view-tabs button{color:var(--gris-65)}
+.timeline button.void,.timeline .void,.void{color:#6E6E6E!important}
+#event-select{color:var(--amva-verde-profundo)}
+.legend-values{color:var(--amva-verde-profundo)}
+#reference-table caption,table caption{color:var(--amva-verde-profundo)}
+.table-wrap:focus-visible{outline:3px solid var(--amva-azul);outline-offset:3px}
+/* Titulares grandes en pantallas estrechas */
+@media(max-width:560px){
+  .hero h1{font-size:clamp(40px,12.5vw,60px)!important;letter-spacing:-.03em}
+  .hero-copy,.hero .lead{max-width:100%;overflow-wrap:anywhere}
+  h1{overflow-wrap:break-word}
+}
+/* Encabezados de sección en pantallas estrechas */
+@media(max-width:760px){
+  .evolution .section-top,#plates-view .section-top,#data-view .section-top{flex-wrap:wrap;gap:10px}
+  .evolution .section-top>div,#plates-view .section-top>div,#data-view .section-top>div{flex:1 1 100%}
+  .evolution .section-top .inline-select,#plates-view .inline-select,#data-view .inline-select{flex:1 1 100%}
+}

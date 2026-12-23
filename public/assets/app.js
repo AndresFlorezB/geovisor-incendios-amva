@@ -559,7 +559,8 @@ function drawChart() {
   const points = PERIODS.map((p) => ({ p, row: state.detail.periods[p]?.[index] }));
   const ok = (pt) => pt.row?.available && Number.isFinite(pt.row.stats?.mean);
   const values = points.filter(ok).map((pt) => pt.row.stats.mean);
-  const left = 54, right = width - 22, top = 46, bottom = height - 52;
+  const narrow = width < 520;
+  const left = narrow ? 40 : 54, right = width - (narrow ? 10 : 22), top = 46, bottom = height - 52;
   let lo = values.length ? Math.min(...values) : -1, hi = values.length ? Math.max(...values) : 1;
   if (isDnbr) { lo = Math.min(lo, 0); hi = Math.max(hi, 0.1); }
   const span = Math.max(hi - lo, 0.1);
@@ -573,8 +574,8 @@ function drawChart() {
   ctx.fillStyle = '#F0F9EA'; ctx.fillRect(left, top - 30, split - left, bottom - top + 30);
   ctx.fillStyle = '#E5F6FE'; ctx.fillRect(split, top - 30, right - split, bottom - top + 30);
   ctx.font = font(12, 700); ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-  ctx.fillStyle = '#1E6B2A'; ctx.fillText(isDnbr ? 'Cambia la referencia previa' : 'Antes del registro', (left + split) / 2, top - 16);
-  ctx.fillStyle = '#00577F'; ctx.fillText(isDnbr ? 'Cambia la imagen comparada' : 'Día del registro y después', (split + right) / 2, top - 16);
+  ctx.fillStyle = '#1E6B2A'; ctx.fillText(isDnbr ? (narrow ? 'Referencia previa' : 'Cambia la referencia previa') : (narrow ? 'Antes' : 'Antes del registro'), (left + split) / 2, top - 16);
+  ctx.fillStyle = '#00577F'; ctx.fillText(isDnbr ? (narrow ? 'Imagen comparada' : 'Cambia la imagen comparada') : (narrow ? 'Día 0 y después' : 'Día del registro y después'), (split + right) / 2, top - 16);
   // rejilla y eje
   ctx.font = font(11); ctx.textAlign = 'right';
   for (let k = 0; k <= ticks; k++) {
@@ -607,12 +608,12 @@ function drawChart() {
   // puntos, valores y etiquetas
   const picks = { A: state.leftIndex === index ? state.leftPeriod : null, B: state.rightIndex === index ? state.rightPeriod : null };
   points.forEach((pt, i) => {
-    ctx.textAlign = 'center'; ctx.fillStyle = '#404040'; ctx.font = font(12, 600);
-    const label = Number(pt.p) === 0 ? 'Día 0' : `${isDnbr && Number(pt.p) < 0 ? 'Ref. ' : ''}${Number(pt.p) > 0 ? '+' : '−'}${Math.abs(Number(pt.p))} d`;
+    ctx.textAlign = 'center'; ctx.fillStyle = '#404040'; ctx.font = font(narrow ? 10.5 : 12, 600);
+    const label = Number(pt.p) === 0 ? (narrow ? '0' : 'Día 0') : `${isDnbr && Number(pt.p) < 0 && !narrow ? 'Ref. ' : ''}${Number(pt.p) > 0 ? '+' : '−'}${Math.abs(Number(pt.p))}${narrow ? '' : ' d'}`;
     ctx.fillText(label, x(i), bottom + 20);
     const shown = isDnbr && Number(pt.p) < 0 ? pt.row?.referenceDate : pt.row?.date;
-    ctx.font = font(10); ctx.fillStyle = '#808080';
-    ctx.fillText(shown ? numericDate(shown).slice(0, 5) : 'sin imagen', x(i), bottom + 36);
+    ctx.font = font(narrow ? 9 : 10); ctx.fillStyle = '#6E6E6E';
+    ctx.fillText(shown ? numericDate(shown).slice(0, 5) : (narrow ? '—' : 'sin imagen'), x(i), bottom + 36);
     if (!ok(pt)) {
       ctx.beginPath(); ctx.arc(x(i), bottom - 8, 5, 0, Math.PI * 2); ctx.strokeStyle = '#BFBFBF'; ctx.lineWidth = 2; ctx.setLineDash([2, 2]); ctx.stroke(); ctx.setLineDash([]);
       return;
@@ -624,7 +625,7 @@ function drawChart() {
       }
     }
     ctx.beginPath(); ctx.arc(x(i), yi, 6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = mainDark; ctx.lineWidth = 3; ctx.stroke();
-    ctx.font = font(11, 700); ctx.fillStyle = mainDark;
+    ctx.font = font(narrow ? 10 : 11, 700); ctx.fillStyle = mainDark;
     ctx.fillText(fmt(pt.row.stats.mean, 2), x(i), yi - 18);
   });
   $('chart-description').textContent = points.map((p) => `${comparisonMoment(index, p.p)}: ${p.row?.available ? `${fmt(p.row.stats.mean)}${isDnbr ? `; referencia ${numericDate(p.row.referenceDate)}, imagen comparada ${numericDate(p.row.date)}` : ''}` : 'sin datos'}`).join('. ');
