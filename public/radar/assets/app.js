@@ -504,6 +504,7 @@ async function selectEvent(id, orbitId = null) {
   boundary = null; controlBoundary = null;
   if (base.detailUrl && !detailCache.has(base.detailUrl)) {
     clearLayers(); state.event = { ...base, layers: {}, metrics: {}, series: [], detailLoading: true, reason: 'Cargando las imágenes y el detalle de este registro…' };
+    $('lectura').hidden=true;
     $('event-name').textContent = base.name || `Registro ${base.id}`;
     $('event-meta').textContent = `${base.municipality || 'Sin municipio'} · FID ${String(base.id).padStart(3, '0')} · RADAR SAR`;
     $('event-date').textContent = `Fecha del inventario · ${date(base.date)}`;
@@ -533,6 +534,7 @@ async function selectEvent(id, orbitId = null) {
   $('event-area').textContent = number(event.areaHa) === null ? '—' : fmt(event.areaHa);
   $('event-status').textContent = STATUS[effectiveStatus(event)];
   $('status-explanation').textContent = citizenReason(event);
+  guideEvent(event); $('lectura').hidden=false;
   syncLayerSelectors();
   configureStatsScope(); syncColorControls(); readPixel(null);
   drawDirectory(); fitEvent(); renderTerrainContext(); renderComparison(); renderMetrics(); renderOpticalContext(); renderContrast(); renderQuality(); renderOrbitOptions(); renderObservations(); drawSeries();
@@ -540,6 +542,14 @@ async function selectEvent(id, orbitId = null) {
   updateRoute(); announceEvent();
 }
 
+function guideEvent(e){
+ const m=e.metrics?.change?.siteFull, pct=m?.coveragePct, delta=m?.mean, paired=e.didMeanDb
+ const n=v=>v.toLocaleString('es-CO',{maximumFractionDigits:2})
+ const site=e.name||'Este registro'
+ $('read-site').textContent=Number.isFinite(pct)?site+' · El radar pudo comparar el '+n(pct)+' % del área registrada en la capa principal VH. Esa cifra indica dónde hay mediciones comparables antes y después. La superficie quemada no se puede deducir de ese porcentaje.':site+' · '+citizenReason(e)+' Una medición ausente no equivale a un cambio de cero.'
+ $('read-signal').textContent=Number.isFinite(delta)?'El radar envía una señal y mide el eco que regresa. VH es uno de sus canales. En la parte observable del polígono, el eco medio '+(delta>0?'aumentó ':delta<0?'disminuyó ':'cambió en ')+n(Math.abs(delta))+' decibelios (dB) entre los dos periodos. El decibelio expresa la intensidad del eco en una escala logarítmica.':'Revise las capas disponibles en los selectores. Solo se presenta una diferencia cuando existen datos comparables.'
+ $('read-control').textContent=Number.isFinite(paired)&&e.nPairs>0?'¿También cambió el entorno? Para averiguarlo se compararon '+n(e.nPairs)+' parejas de puntos, uno dentro y otro de referencia. Al restar el cambio del entorno al cambio interior, la diferencia media fue de '+n(paired)+' dB. Un valor positivo indica un cambio más alto dentro y uno negativo, más bajo. Esta comparación usa solo las parejas disponibles.':'Sin parejas válidas no se puede calcular cuánto difirió el cambio interior del observado en el entorno.'
+}
 function fitEvent() {
   if (!map || !state.event) return;
   const bounds = state.event.viewBounds || state.event.bounds;
