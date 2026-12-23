@@ -271,3 +271,9 @@ select{border-radius:10px;border-color:#CFD8CC}
   .evolution .section-top>div,#plates-view .section-top>div,#data-view .section-top>div{flex:1 1 100%}
   .evolution .section-top .inline-select,#plates-view .inline-select,#data-view .inline-select{flex:1 1 100%}
 }
+
+/* ---------- Sección radar ---------- */
+.radar-amva h1[tabindex="-1"]:focus,.radar-amva h2[tabindex="-1"]:focus,.radar-amva [tabindex="-1"]:focus:not(:focus-visible){outline:none}
+.radar-amva .skip{border-radius:999px;background:#fff;color:var(--amva-verde-profundo);font-weight:600;box-shadow:var(--sombra)}
+.radar-amva .event-option[aria-current=true] .event-id{opacity:1}
+.radar-amva .learning-view h1 span{color:var(--amva-lima)}

@@ -26,13 +26,14 @@ El radar compara el eco del satélite antes y después, con sus fechas y su cobe
 
 ## Identidad institucional (Manual de marca AMVA V.4-2026)
 
-La versión del 23 de diciembre de 2026 aplica el manual de marca del Área Metropolitana del Valle de Aburrá:
+El portal aplica el manual de marca del Área Metropolitana del Valle de Aburrá en sus tres secciones (inicio, índices ópticos y radar):
 
 - **Paleta.** Primarios Pantone 7740 C (`#339933`) y 368 C (`#66CC33`); secundarios 803 C (`#FDEB00`), 151 C (`#FF9000`), 2375 C (`#E770D3`) y 299 C (`#00A7F4`); grises de 75, 65, 50 y 15 %. Para texto pequeño y fondos amplios se usa un tono profundo del 7740 C (`#1E6B2A`), que mantiene el contraste de lectura AA. Las escalas de color de los índices no cambian.
 - **Tipografía.** Segoe UI para el texto y Avenir o Gotham para los titulares. Si el equipo no tiene esas fuentes, el sitio usa Open Sans y Montserrat (licencia OFL, en `public/fonts/`).
 - **Logotipo.** Tomado del manual (`public/brand/amva-logo.png` y su versión a una tinta `amva-logo-blanco.png`), con su área segura.
 - **Contenedores y patas.** Píldoras de «mensaje destacado», contenedores verdes y la pata institucional con @areametropol, www.metropol.gov.co, teléfono y dirección.
-- La capa de estilo está en `public/assets/marca-amva.css`. `tools/aplicar_paleta_amva.py` llevó los colores de la interfaz y de las ilustraciones a la paleta.
+- La capa de estilo está en `public/assets/marca-amva.css`; la sección de radar (`public/radar/`) también la carga, junto con las fuentes y el logotipo comunes. `tools/aplicar_paleta_amva.py` llevó los colores de la interfaz, de las ilustraciones y de las líneas del mapa a la paleta. Las escalas de color de los datos radar no cambian.
+- En la sección de radar, las notas de método que vienen en inglés dentro de los datos se muestran traducidas al español.
 
 ## Resultado del estudio por registro
 

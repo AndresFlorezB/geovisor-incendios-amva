@@ -106,7 +106,7 @@ function drawRasterBoundary(svg, layer, geometry) {
   }).join(' ') + ' Z').join(' ');
   if (!paths) return false;
   svg.setAttribute('viewBox', `0 0 ${grid.width} ${grid.height}`); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-  for (const [stroke, width] of [['#102d26', 5], ['#fff2c3', 2.5]]) svg.append(svgElement('path', { d: paths, fill: 'none', stroke, 'stroke-width': width, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }));
+  for (const [stroke, width] of [['#0d3010', 5], ['#fffac3', 2.5]]) svg.append(svgElement('path', { d: paths, fill: 'none', stroke, 'stroke-width': width, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }));
   svg.removeAttribute('hidden'); return true;
 }
 function navigate(view, chapter = null) {
@@ -264,12 +264,12 @@ function renderSeries(event) {
   const title = svgElement('title'); title.textContent = `Observaciones VH reales de ${event.name || event.id}; ${rows.length} fechas. La tabla del mapa conserva todos los valores.`; svg.append(title);
   for (let i = 0; i < 3; i++) {
     const value = lo + (hi - lo) * i / 2;
-    svg.append(svgElement('line', { x1: 58, x2: 478, y1: y(value), y2: y(value), stroke: '#d6dfd0' }));
+    svg.append(svgElement('line', { x1: 58, x2: 478, y1: y(value), y2: y(value), stroke: '#d8d8d8' }));
     const text = svgElement('text', { x: 49, y: y(value) + 5, 'text-anchor': 'end' }); text.textContent = format(value, 1); svg.append(text);
   }
   const registered = time(event.date);
-  if (registered >= start && registered <= start + span) svg.append(svgElement('line', { x1: x(event.date), x2: x(event.date), y1: 28, y2: 190, stroke: '#9a7951', 'stroke-dasharray': '4 4' }));
-  for (const [key, color] of [['vhSiteDb', '#466d38'], ['vhControlDb', '#168f97']]) {
+  if (registered >= start && registered <= start + span) svg.append(svgElement('line', { x1: x(event.date), x2: x(event.date), y1: 28, y2: 190, stroke: '#bc7f2f', 'stroke-dasharray': '4 4' }));
+  for (const [key, color] of [['vhSiteDb', '#24812c'], ['vhControlDb', '#166e97']]) {
     let previous = null;
     for (const row of rows) {
       const value = numeric(row[key]); if (value === null) { previous = null; continue; }

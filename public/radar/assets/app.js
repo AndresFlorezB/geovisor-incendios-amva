@@ -1,4 +1,11 @@
 const $ = id => document.getElementById(id);
+// Traducción al español de notas técnicas que vienen en inglés dentro de los datos.
+const TRADUCCION = new Map([
+  ["Equal-weight mean of within-orbit sigma0 temporal log-ratios at each available cell. One platform per relative-orbit/pass, selected by support and scene counts, not change.", "Promedio, con igual peso, de los cambios de sigma0 entre fechas (razón logarítmica) calculados dentro de cada órbita, en cada celda disponible. Se usa una plataforma por órbita relativa y paso, elegida por cobertura y número de escenas, no por el valor del cambio."],
+  ["Slope and LIA limits are conservative operational restrictions, not universal satellite validity limits. Sigma0 is not radiometrically terrain flattened.", "Los límites de pendiente y de ángulo de incidencia local son restricciones operativas conservadoras, no límites universales de validez del satélite. El sigma0 no tiene corrección radiométrica del relieve."],
+]);
+const pasadaEnEspanol = (v) => v === 'ASCENDING' ? 'Ascendente' : v === 'DESCENDING' ? 'Descendente' : v;
+const enEspanol = (t) => (typeof t === 'string' && TRADUCCION.get(t.trim())) || t;
 const number = value => value === null || value === undefined || value === '' ? null : Number.isFinite(Number(value)) ? Number(value) : null;
 const fmt = (value, digits = 2) => number(value) === null ? 'Sin dato' : new Intl.NumberFormat('es-CO', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(number(value));
 const date = value => value ? String(value).includes('T') && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(value)) : String(value).slice(0, 10).split('-').reverse().join('/') : 'Sin fecha';
@@ -98,7 +105,7 @@ function visibleEvent(base, orbitId) {
   if (result.vvMetrics) result.metrics = { ...(result.metrics || {}), vvPre: result.vvMetrics.pre, vvPost: result.vvMetrics.post, vvChange: result.vvMetrics.change };
   const recovery = base.mapRecovery;
   for (const [source, key, label] of [['change', 'recoveryChange', 'Cambio VH · recuperación multiórbita'], ['vvChange', 'recoveryVVChange', 'Cambio VV · recuperación multiórbita'], ['sourceOrbit', 'recoverySourceOrbit', 'Órbitas que aportan datos'], ['orbitSpread', 'recoverySpread', 'Dispersión entre órbitas']]) {
-    if (recovery?.layers?.[source]) result.layers[key] = { ...recovery.layers[source], colorRanges: recovery.colorRanges, label: recovery.layers[source].label || label, definition: recovery.layers[source].definition || recovery.definition || recovery.note };
+    if (recovery?.layers?.[source]) result.layers[key] = { ...recovery.layers[source], colorRanges: recovery.colorRanges, label: recovery.layers[source].label || label, definition: enEspanol(recovery.layers[source].definition || recovery.definition || recovery.note) };
   }
   return result;
 }
@@ -156,7 +163,7 @@ function renderExpandedControl() {
   const ready = record?.available === true && typeof record.detailUrl === 'string' && layerReady(layerData('recoveryChange'));
   $('show-expanded-coverage').disabled = !ready || expandedLoading;
   $('show-expanded-coverage').textContent = expandedLoading ? 'Cargando la cobertura adicional…' : 'Ver cobertura adicional en laderas';
-  $('expanded-availability').textContent = ready ? 'Complemento opcional: compara la cobertura del cambio conservador con una versión que admite laderas adicionales.' : 'Este registro no tiene un complemento adicional apto. Se conserva la comparación disponible y sus límites.';
+  $('expanded-availability').textContent = ready ? 'Complemento opcional: se compara la cobertura del cambio conservador con una versión que admite laderas adicionales.' : 'Este registro no tiene un complemento adicional apto. Se conserva la comparación disponible y sus límites.';
   const active = expandedComparisonActive();
   $('expanded-notice').hidden = !active;
   if (!active) return;
@@ -236,8 +243,8 @@ function renderOrbitOptions() {
     $('coverage-original').textContent = number(recovery.legacyCoveragePct) === null ? 'Sin dato' : `${fmt(recovery.legacyCoveragePct, 1)} %`;
     $('coverage-recovered').textContent = number(recovery.coveragePct) === null ? 'Sin dato' : `${fmt(recovery.coveragePct, 1)} %`;
     $('coverage-added').textContent = number(recovery.recoveredCoveragePct) === null ? 'Sin dato' : `${fmt(recovery.recoveredCoveragePct, 1)} puntos`;
-    $('recovery-definition').textContent = recovery.definition || 'Cobertura documentada de centros de celda con un cambio calculable; no es un porcentaje geométrico exacto de área.';
-    $('recovery-note').textContent = recovery.note || 'Cada órbita calcula primero su propio cambio. La recuperación reúne cambios comparables disponibles, no intensidades previas o posteriores de distintas geometrías. Las métricas principales mantienen la órbita elegida.';
+    $('recovery-definition').textContent = enEspanol(recovery.definition) || 'Cobertura documentada de centros de celda con un cambio calculable; no es un porcentaje geométrico exacto de área.';
+    $('recovery-note').textContent = enEspanol(recovery.note) || 'Cada órbita calcula primero su propio cambio. La recuperación reúne cambios comparables disponibles, no intensidades previas o posteriores de distintas geometrías. Las métricas principales mantienen la órbita elegida.';
     const disagreement = recovery.disagreement;
     $('recovery-disagreement').hidden = number(disagreement?.overlapCenters) === null;
     $('recovery-disagreement').textContent = number(disagreement?.overlapCenters) > 0 ? `En ${fmt(disagreement.oppositeSignsPct, 1)} % de los ${fmt(disagreement.overlapCenters, 0)} centros compartidos, una mirada muestra subida de VH y otra bajada. Las miradas no coinciden en esa parte del lugar; sumar cobertura no elimina esta incertidumbre.` : 'No hay centros compartidos para revisar la coincidencia entre miradas. La recuperación de cobertura no valida por sí sola el cambio.';
@@ -364,7 +371,7 @@ function orbitNamesForMask(value, entries = state.event?.mapRecovery?.contributi
 function readPixel(latlng) {
   lastPixelPoint = latlng || null;
   $('pixel-a-label').textContent = `A · ${labelFor(state.left)}`; $('pixel-b-label').textContent = `B · ${labelFor(state.right)}`;
-  if (!latlng) { $('pixel-location').textContent = 'Señala un punto o toca el mapa para leer sus valores originales.'; for (const key of ['a', 'b', 'pre', 'post', 'change']) $(`pixel-${key}`).textContent = 'Sin dato'; $('pixel-orbit-source').textContent = ''; $('pixel-expanded-source').textContent = ''; return; }
+  if (!latlng) { $('pixel-location').textContent = 'Señale un punto o toque el mapa para leer sus valores originales.'; for (const key of ['a', 'b', 'pre', 'post', 'change']) $(`pixel-${key}`).textContent = 'Sin dato'; $('pixel-orbit-source').textContent = ''; $('pixel-expanded-source').textContent = ''; return; }
   const projected = L.CRS.EPSG3857.project(latlng);
   $('pixel-location').textContent = `Punto ${fmt(latlng.lat, 5)}, ${fmt(latlng.lng, 5)} · valores originales de la celda, sin efecto del realce.`;
   for (const [target, key] of [['a', state.left], ['b', state.right], ['pre', 'pre'], ['post', 'post'], ['change', 'change']]) { const value = gridValue(layerData(key), projected); $(`pixel-${target}`).textContent = value === null ? 'Sin dato' : key === 'recoverySourceOrbit' ? value === 0 ? 'Sin aporte de órbitas' : orbitNamesForMask(value).join('; ') || 'Sin contribución identificada' : `${fmt(value, 3)} ${layerData(key)?.units || 'dB'}`; }
@@ -385,7 +392,7 @@ function contextLayers(){
  let tiles,limits
  map.createPane('townLines').style.cssText='z-index:430;pointer-events:none'
  fetch('data/municipios.geojson').then(r=>r.json()).then(data=>{
-  limits=L.geoJSON(data,{pane:'townLines',interactive:false,style:{color:'#fbba48',weight:2.5,dashArray:'8 5',fill:false}})
+  limits=L.geoJSON(data,{pane:'townLines',interactive:false,style:{color:'#fbad48',weight:2.5,dashArray:'8 5',fill:false}})
   toggle.onchange=()=>toggle.checked?limits.addTo(map):limits.remove()
   toggle.onchange()
  }).catch(()=>{toggle.disabled=true;toggle.checked=false;toggle.parentNode.append(' · Sin conexión con la capa')})
@@ -412,7 +419,7 @@ function initMap() {
   map.attributionControl.addAttribution('Catálogo SAR local · AMVA');
   markers = L.layerGroup(catalog.events.filter(e => validBounds(e.bounds)).map(e => {
     const center = [(e.bounds[0][0] + e.bounds[1][0]) / 2, (e.bounds[0][1] + e.bounds[1][1]) / 2];
-    const marker = L.circleMarker(center, { radius: 4, color: '#fff8e5', weight: 1, fillColor: '#aacd73', fillOpacity: .9 });
+    const marker = L.circleMarker(center, { radius: 4, color: '#fff4e5', weight: 1, fillColor: '#8dd967', fillOpacity: .9 });
     marker.bindTooltip(`${e.name || 'Registro'} · ${date(e.date)} · ubicación de referencia; el contorno exacto aparece al seleccionar`);
     marker.on('click', () => selectEvent(e.id));
     return marker;
@@ -526,8 +533,8 @@ async function selectEvent(id, orbitId = null) {
   clearLayers(); state.event = event;
   if (boundary) map.removeLayer(boundary); if (controlBoundary) map.removeLayer(controlBoundary);
   boundary = null; controlBoundary = null;
-  if (event.geometry) boundary = L.geoJSON(event.geometry, { pane: 'boundaries', interactive: false, style: { color: '#f0d29e', weight: 2, fill: false } }).addTo(map);
-  if (event.controlGeometry) controlBoundary = L.geoJSON(event.controlGeometry, { pane: 'boundaries', interactive: false, style: { color: '#66cfce', weight: 1.8, fill: false, dashArray: '5 4' } }).addTo(map);
+  if (event.geometry) boundary = L.geoJSON(event.geometry, { pane: 'boundaries', interactive: false, style: { color: '#f0cc9e', weight: 2, fill: false } }).addTo(map);
+  if (event.controlGeometry) controlBoundary = L.geoJSON(event.controlGeometry, { pane: 'boundaries', interactive: false, style: { color: '#63afd2', weight: 1.8, fill: false, dashArray: '5 4' } }).addTo(map);
   $('event-name').textContent = event.name || `Registro ${event.id}`;
   $('event-meta').textContent = `${event.municipality || 'Sin municipio'} · FID ${String(event.id).padStart(3, '0')} · RADAR SAR`;
   $('event-date').textContent = `Fecha del inventario · ${date(event.date)}${event.possibleFollowup ? ' · posible seguimiento' : ''}. No confirma la hora de inicio.`;
@@ -597,7 +604,7 @@ function renderComparison() {
   }
   $('map-loading').hidden = state.loading === 0;
   $('color-clipping').textContent = clipping.join(' · ');
-  $('comparison-reading').textContent = state.event?.comparisonNote || 'Compara productos de la misma variable y revisa ambas fechas. Los colores solo se interpretan con la escala de cada leyenda. Si un producto falta, su mitad queda identificada como «Sin procesar».';
+  $('comparison-reading').textContent = state.event?.comparisonNote || 'Conviene comparar productos de la misma variable y revisar ambas fechas. Los colores solo se interpretan con la escala de cada leyenda. Si un producto falta, su mitad queda identificada como «Sin procesar».';
   renderLegends(); clipLayers(); readPixel(lastPixelPoint); renderExpandedControl();
 }
 
@@ -649,7 +656,7 @@ function renderMetrics() {
     }
     body.append(tr);
   }
-  $('metric-definition').textContent = (full ? 'Ámbito seleccionado: centros válidos del polígono, sin exigir emparejamiento con control. ' : 'Ámbito seleccionado: parejas fijas con control. ') + (layer?.definition || metrics.definition || (metrics.siteFull || metrics.site || metrics.control ? `${labelFor(key)}. Consultar la definición de este producto.` : 'Sin métricas procesadas para esta selección.')) + ' La cobertura indica centros de celda representados; no una fracción geométrica exacta de la superficie.';
+  $('metric-definition').textContent = (full ? 'Ámbito seleccionado: centros válidos del polígono, sin exigir emparejamiento con control. ' : 'Ámbito seleccionado: parejas fijas con control. ') + (enEspanol(layer?.definition || metrics.definition) || (metrics.siteFull || metrics.site || metrics.control ? `${labelFor(key)}. Consultar la definición de este producto.` : 'Sin métricas procesadas para esta selección.')) + ' La cobertura indica centros de celda representados; no una fracción geométrica exacta de la superficie.';
 }
 
 function known(value) { return value === true ? 'Comprobado' : value === false ? 'No comprobado' : value === null || value === undefined || value === '' ? 'Por verificar' : String(value); }
@@ -678,7 +685,7 @@ function renderContrast() {
 }
 function renderQuality() {
   const quality = state.event?.quality || {}, event = state.event || {}, platform = quality.platform || event.platformOrbit?.platform || event.platform;
-  const facts = [['Órbita / pasada', quality.orbitPass || event.platformOrbit?.orbitPass || event.orbitPass], ['Órbita relativa', quality.relativeOrbit ?? event.platformOrbit?.relativeOrbit ?? event.relativeOrbit], ['Satélite', platform ? `Sentinel-1${platform}` : null], ['Adquisiciones previas', quality.preScenes ?? event.sceneCounts?.pre ?? event.preScenes], ['Adquisiciones posteriores', quality.postScenes ?? event.sceneCounts?.post ?? event.postScenes], ['Parejas comparables', quality.pairCount ?? event.metrics?.summary?.nPairs]];
+  const facts = [['Órbita / pasada', pasadaEnEspanol(quality.orbitPass || event.platformOrbit?.orbitPass || event.orbitPass)], ['Órbita relativa', quality.relativeOrbit ?? event.platformOrbit?.relativeOrbit ?? event.relativeOrbit], ['Satélite', platform ? `Sentinel-1${platform}` : null], ['Adquisiciones previas', quality.preScenes ?? event.sceneCounts?.pre ?? event.preScenes], ['Adquisiciones posteriores', quality.postScenes ?? event.sceneCounts?.post ?? event.postScenes], ['Parejas comparables', quality.pairCount ?? event.metrics?.summary?.nPairs]];
   $('quality-facts').replaceChildren(...facts.map(([label, value]) => { const row = node('div'); row.append(node('dt', label), node('dd', known(value))); return row; }));
   const notes = Array.isArray(quality.notes) ? [...quality.notes] : quality.notes ? [quality.notes] : [];
   if (!notes.length) notes.push('Los criterios de calidad se incorporarán con los resultados del procesamiento.');
@@ -716,11 +723,11 @@ function drawSeries() {
   let first = rows[0].timestamp, last = rows[rows.length - 1].timestamp; if (first === last) { first -= 86400000; last += 86400000; }
   const x = stamp => left + (stamp - first) / (last - first) * (right - left), y = value => bottom - (value - low) / (high - low || 1) * (bottom - top);
   ctx.font = '11px Arial'; ctx.textBaseline = 'middle';
-  for (let i = 0; i <= 4; i++) { const v = low + (high - low) * i / 4; ctx.strokeStyle = '#e4ebe0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, y(v)); ctx.lineTo(right, y(v)); ctx.stroke(); ctx.fillStyle = '#74836c'; ctx.textAlign = 'right'; ctx.fillText(fmt(v, 1), left - 8, y(v)); }
-  ctx.textAlign = 'center'; for (let i = 0; i <= 3; i++) { const t = first + (last - first) * i / 3; ctx.fillStyle = '#74836c'; ctx.fillText(date(new Date(t).toISOString().slice(0, 10)), x(t), bottom + 23); }
+  for (let i = 0; i <= 4; i++) { const v = low + (high - low) * i / 4; ctx.strokeStyle = '#e5e5e5'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, y(v)); ctx.lineTo(right, y(v)); ctx.stroke(); ctx.fillStyle = '#787878'; ctx.textAlign = 'right'; ctx.fillText(fmt(v, 1), left - 8, y(v)); }
+  ctx.textAlign = 'center'; for (let i = 0; i <= 3; i++) { const t = first + (last - first) * i / 3; ctx.fillStyle = '#787878'; ctx.fillText(date(new Date(t).toISOString().slice(0, 10)), x(t), bottom + 23); }
   const registered = time(state.event?.date);
-  if (registered !== null && registered >= first && registered <= last) { ctx.strokeStyle = '#bba57b'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x(registered), top); ctx.lineTo(x(registered), bottom); ctx.stroke(); ctx.setLineDash([]); }
-  const colors = ['#4c7b43', '#2d9c9b'];
+  if (registered !== null && registered >= first && registered <= last) { ctx.strokeStyle = '#d7a35f'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x(registered), top); ctx.lineTo(x(registered), bottom); ctx.stroke(); ctx.setLineDash([]); }
+  const colors = ['#308e30', '#2d799c'];
   keys.forEach((key, series) => {
     let previous = null;
     for (const row of rows) {
