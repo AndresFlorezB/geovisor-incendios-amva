@@ -25,10 +25,10 @@ const RAD_LABEL = { 'Apoyo': 'Evidencia de apoyo', 'Indicio': 'Indicio no conclu
 const RAD_LIMIT = { '<25 celdas': 'el polígono reúne menos de 25 celdas de 40 m', 'Anillo bajo': 'el entorno perdió estabilidad entre las dos tomas', 'Superposición': 'parte de la ladera quedó con ecos superpuestos', 'Anillo bajo y superposición': 'el entorno perdió estabilidad y parte de la ladera quedó con ecos superpuestos', 'Sin tomas S1 ni datos GEE': 'no hubo tomas de Sentinel-1 en esas fechas', 'Sin compuestos GEE': 'no se reunieron imágenes suficientes del eco', '<25 celdas y sin datos GEE': 'el polígono es pequeño y no se reunieron imágenes del eco' };
 const num = (t) => { const v = Number(String(t ?? '').replace('%', '').replace(/\s/g, '').replace('−', '-').replace(',', '.')); return Number.isFinite(v) ? v : null; };
 
-const RADAR_PORTAL = 'https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/';
+const RADAR_PORTAL = './radar/';
 function radarPortalURL(id, view) {
   const parsed = Number(id), fid = Number.isInteger(parsed) && parsed > 0 && parsed <= 147 ? parsed : 129;
-  const target = new URL(RADAR_PORTAL);
+  const target = new URL(RADAR_PORTAL, document.baseURI);
   target.hash = new URLSearchParams({ registro: String(fid), vista: view === 'aprender' ? 'aprender' : 'explorar' });
   return target.href;
 }

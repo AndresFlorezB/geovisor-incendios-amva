@@ -6,7 +6,7 @@ const fid=Number.isInteger(candidate)&&candidate>=1&&candidate<=147?candidate:11
 // Mantiene el lugar al recorrer los anclajes de la introducción y recargarla.
 search.set('incendio',String(fid));
 history.replaceState(null,'',`${location.pathname}?${search}${location.hash}`);
-const radar='https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/';
+const radar='./radar/';
 const links={optical:`index.html#incendio=${fid}`,radar:`${radar}#registro=${fid}&vista=explorar`,'optical-learn':`aprender-optico.html#incendio=${fid}`,'radar-learn':`${radar}#registro=${fid}&vista=aprender`};
 document.querySelectorAll('[data-link]').forEach(a=>{a.href=links[a.dataset.link];});
 const leaf='<path d="M143 196C58 194 58 92 199 49c26 109-9 164-56 147Z" fill="#3bb13b"/><path d="m113 224 59-124m-34 75-31-29m44-1 28-5" fill="none" stroke="#18571e" stroke-width="5" stroke-linecap="round"/>';
