@@ -22,6 +22,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
+      - name: Esperar a que Pages registre el paquete subido
+        run: sleep 20
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
