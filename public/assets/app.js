@@ -19,7 +19,11 @@ const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 const state = { event: null, detail: null, leftIndex: 'NDVI', rightIndex: 'NDVI', leftPeriod: '-7', rightPeriod: '15', view: 'map', opacity: .85, swipe: 50, loading: 0 };
 const cache = new Map();
 const overlays = { left: null, right: null };
-let catalog, map, boundary, allEvents, currentBase, pending = 0, timer;
+let catalog, map, boundary, allEvents, currentBase, pending = 0, timer, study = null;
+const OPT_LABEL = { 'Confirmada': 'Afectación confirmada', 'No confirmada': 'Cambio sin confirmar', 'Compatible': 'Cambio compatible sin verificación', 'Insuficiente': 'Evidencia insuficiente' };
+const RAD_LABEL = { 'Apoyo': 'Evidencia de apoyo', 'Indicio': 'Indicio no concluyente', 'Sin evidencia': 'Sin evidencia atribuible', 'Solo σ⁰ GEE': 'Solo intensidad del eco (GEE)', 'No evaluable': 'No evaluable con radar' };
+const RAD_LIMIT = { '<25 celdas': 'el polígono reúne menos de 25 celdas de 40 m', 'Anillo bajo': 'el entorno perdió estabilidad entre las dos tomas', 'Superposición': 'parte de la ladera quedó con ecos superpuestos', 'Anillo bajo y superposición': 'el entorno perdió estabilidad y parte de la ladera quedó con ecos superpuestos', 'Sin tomas S1 ni datos GEE': 'no hubo tomas de Sentinel-1 en esas fechas', 'Sin compuestos GEE': 'no se reunieron imágenes suficientes del eco', '<25 celdas y sin datos GEE': 'el polígono es pequeño y no se reunieron imágenes del eco' };
+const num = (t) => { const v = Number(String(t ?? '').replace('%', '').replace(/\s/g, '').replace('−', '-').replace(',', '.')); return Number.isFinite(v) ? v : null; };
 
 const RADAR_PORTAL = 'https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/';
 function radarPortalURL(id, view) {
@@ -111,18 +115,22 @@ function drawDirectory() {
   const query = fold($('search').value.trim());
   const year = $('year-filter').value;
   const town = $('town-filter').value;
-  const items = catalog.events.filter((event) => (!year || event.date.startsWith(year)) && (!town || event.municipality === town) && (!query || fold(`${event.name} ${event.municipality} ${event.id} ${String(event.id).padStart(3, '0')}`).includes(query)));
+  const result = $('result-filter')?.value || '';
+  const items = catalog.events.filter((event) => (!year || event.date.startsWith(year)) && (!town || event.municipality === town) && (!result || study?.registros?.[event.id]?.optico?.valoracion === result) && (!query || fold(`${event.name} ${event.municipality} ${event.id} ${String(event.id).padStart(3, '0')}`).includes(query)));
   const frag = document.createDocumentFragment();
   for (const event of items) {
     const button = node('button', null, 'event-option');
     button.type = 'button';
     button.dataset.eventId = event.id;
     button.setAttribute('aria-current', String(event.id === state.event?.id));
-    button.append(node('strong', event.name), node('span', `FID ${String(event.id).padStart(3, '0')}`, 'event-id'), node('small', `${event.municipality || 'Sin municipio'} · ${numericDate(event.date)}`));
+    const title = node('strong', event.name);
+    const verdict = study?.registros?.[event.id]?.optico?.valoracion;
+    if (verdict) { const dot = node('i', null, 'event-dot'); dot.dataset.v = verdict; dot.title = OPT_LABEL[verdict] || verdict; title.prepend(dot); }
+    button.append(title, node('span', `FID ${String(event.id).padStart(3, '0')}`, 'event-id'), node('small', `${event.municipality || 'Sin municipio'} · ${numericDate(event.date)}${verdict ? ` · ${OPT_LABEL[verdict]}` : ''}`));
     button.addEventListener('click', () => selectEvent(event.id));
     frag.append(button);
   }
-  if (!items.length) frag.append(node('p', 'No encontramos registros con esos filtros. Prueba con otro lugar o año.', 'list-empty'));
+  if (!items.length) frag.append(node('p', 'No hay registros con esos filtros. Pruebe con otro lugar o año.', 'list-empty'));
   $('event-list').replaceChildren(frag);
   $('result-count').textContent = `${items.length} ${items.length === 1 ? 'registro' : 'registros'}`;
 }
@@ -211,7 +219,7 @@ async function selectEvent(id) {
   const request = ++pending;
   state.event = selected;
   state.detail = null;
-  clearResults('Estamos preparando los datos de este registro.');
+  clearResults('Se están preparando los datos de este registro.');
   $('event-meta').textContent = `${selected.municipality || 'Sin municipio'} · FID ${String(id).padStart(3, '0')}`;
   $('event-name').textContent = selected.name;
   $('event-date').textContent = `Fecha del registro · ${date(selected.date)}`;
@@ -220,6 +228,7 @@ async function selectEvent(id) {
   if (boundary) map.removeLayer(boundary);
   boundary = L.geoJSON(selected.geometry, { pane: 'outline', interactive: false, style: { color: '#fff8cf', weight: 2, fill: false, dashArray: '5 4' } }).addTo(map);
   drawDirectory();
+  renderStudy(selected.id);
   fitSelected();
   writeHash();
   try {
@@ -235,8 +244,8 @@ async function selectEvent(id) {
     if (data.notes) $('event-date').textContent += ` · ${data.notes}`;
   } catch (err) {
     if (request !== pending) return;
-    clearResults('No pudimos cargar este registro. Selecciónalo de nuevo para reintentar.', false);
-    toast('No pudimos cargar este registro. Vuelve a seleccionarlo.');
+    clearResults('No se pudo cargar este registro. Selecciónelo de nuevo para reintentar.', false);
+    toast('No se pudo cargar este registro. Vuelva a seleccionarlo.');
     console.error(err);
   }
 }
@@ -271,7 +280,7 @@ function updateComparison() {
         $('map-loading').hidden = !state.loading;
         if (e.type === 'error') {
           empty.hidden = false;
-          empty.replaceChildren(node('strong', 'No cargó esta capa'), node('span', 'Prueba seleccionando de nuevo la fecha.'));
+          empty.replaceChildren(node('strong', 'No cargó esta capa'), node('span', 'Pruebe a seleccionar de nuevo la fecha.'));
         }
         clipLayers();
       });
@@ -286,7 +295,56 @@ function updateComparison() {
   renderLegend();
   renderTimeline();
   renderCitizenReading();
+  drawChart();
   writeHash();
+}
+
+
+function aucMeter(auc, control, maskIn, maskOut, width) {
+  const W = Math.max(280, Math.min(640, width || 520)), H = maskIn === null ? 92 : 172, x0 = 10, x1 = W - 12, lo = 0.5, hi = 1;
+  const X = (v) => x0 + (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * (x1 - x0);
+  const t = 0.837, out = [];
+  out.push(`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`);
+  out.push(`<defs><linearGradient id="aucg" x2="1"><stop offset="0" stop-color="#D9D9D9"/><stop offset=".66" stop-color="#E0F3D4"/><stop offset="1" stop-color="#66CC33"/></linearGradient></defs>`);
+  out.push(`<text x="${x0}" y="12" font-size="12" font-weight="700" fill="#404040">Separación frente al entorno (AUC)</text>`);
+  out.push(`<rect x="${x0}" y="38" width="${x1 - x0}" height="14" rx="7" fill="url(#aucg)"/>`);
+  out.push(`<line x1="${X(t)}" x2="${X(t)}" y1="33" y2="58" stroke="#1E6B2A" stroke-width="2.5" stroke-dasharray="4 3"/>`);
+  out.push(`<text x="${Math.min(x1 - 34, X(t))}" y="70" font-size="11" text-anchor="middle" fill="#1E6B2A" font-weight="700">umbral 0,837</text>`);
+  [0.5, 0.6, 0.7, 0.8, 0.9, 1].forEach((v) => out.push(`<text x="${X(v)}" y="86" font-size="10" text-anchor="${v === 0.5 ? 'start' : v === 1 ? 'end' : 'middle'}" fill="#808080">${String(v.toFixed(1)).replace('.', ',')}</text>`));
+  if (control !== null) out.push(`<circle cx="${X(control)}" cy="45" r="7" fill="#fff" stroke="#808080" stroke-width="2.5"><title>Mismo lugar un año antes: ${fmt(control, 2)}</title></circle>`);
+  if (auc !== null) out.push(`<circle cx="${X(auc)}" cy="45" r="9" fill="#FF9000" stroke="#fff" stroke-width="2.5"/><text x="${Math.min(x1 - 14, Math.max(x0 + 14, X(auc)))}" y="29" font-size="12.5" text-anchor="middle" font-weight="800" fill="#7A3E00">${fmt(auc, 2)}</text>`);
+  if (maskIn !== null) {
+    const y = 112, w = x1 - x0;
+    out.push(`<text x="${x0}" y="${y}" font-size="12" font-weight="700" fill="#404040">Superficie marcada por la máscara de cambio</text>`);
+    out.push(`<rect x="${x0}" y="${y + 8}" width="${w}" height="10" rx="5" fill="#ECECEC"/><rect x="${x0}" y="${y + 8}" width="${w * Math.min(1, maskIn / 100)}" height="10" rx="5" fill="#FF9000"/>`);
+    out.push(`<rect x="${x0}" y="${y + 24}" width="${w}" height="6" rx="3" fill="#ECECEC"/><rect x="${x0}" y="${y + 24}" width="${w * Math.min(1, (maskOut || 0) / 100)}" height="6" rx="3" fill="#808080"/>`);
+    out.push(`<text x="${x0}" y="${y + 50}" font-size="12" fill="#404040"><tspan font-weight="800" fill="#7A3E00">${fmt(maskIn, 1)} %</tspan> del área registrada · <tspan font-weight="700">${fmt(maskOut, 1)} %</tspan> del entorno</text>`);
+  }
+  out.push('</svg>');
+  return out.join('');
+}
+
+function renderStudy(id) {
+  const box = $('study-result');
+  const rec = study?.registros?.[id];
+  if (!box) return;
+  if (!rec) { box.hidden = true; return; }
+  box.hidden = false;
+  const o = rec.optico, r = rec.radar;
+  const ob = $('study-optical-badge'); ob.dataset.v = o.valoracion; ob.textContent = OPT_LABEL[o.valoracion] || o.valoracion;
+  $('study-optical-text').textContent = String(o.lectura || '').replace(/^(Afectación confirmada|Cambio sin confirmar|Cambio compatible sin verificación|Evidencia insuficiente)\.\s*/, '');
+  $('study-optical-more').textContent = o.interpretacion || 'La ficha técnica no registra una interpretación adicional.';
+  const auc = num(o.auc), control = num(o.aucControl), mi = num(o.mascaraPoligono), mo = num(o.mascaraAnillo);
+  const meter = $('study-optical-meter');
+  meter.innerHTML = auc !== null ? aucMeter(auc, control, mi, mo, meter.clientWidth || meter.parentElement.clientWidth - 36) : '';
+  $('study-optical-meter').hidden = auc === null;
+  const rb = $('study-radar-badge'); rb.dataset.v = r.valoracion; rb.textContent = RAD_LABEL[r.valoracion] || r.valoracion;
+  let rt = r.lectura || '';
+  if (r.limite && r.limite !== '—' && RAD_LIMIT[r.limite]) rt += ` Límite de observación: ${RAD_LIMIT[r.limite]}.`;
+  $('study-radar-text').textContent = rt.trim();
+  $('study-radar-more').textContent = r.interpretacion || 'La ficha técnica no registra una interpretación adicional.';
+  const cerca = o.registrosCercanos ? ` Otros registros a menos de 1 km en fechas cercanas: ${o.registrosCercanos}.` : '';
+  $('study-foot').innerHTML = `<strong>Fuente:</strong> edición revisada de los informes técnicos (18 de diciembre de 2026): ficha óptica en la página ${rec.paginas.tomoI} del Tomo I y ficha de radar en la página ${rec.paginas.tomoII} del Tomo II.${cerca} El punto naranja es el resultado en la fecha registrada y el círculo gris, el mismo lugar un año antes.`;
 }
 
 function renderCitizenReading() {
@@ -296,7 +354,7 @@ function renderCitizenReading() {
   $('reading-definition').textContent=ia===ib?defA.definition:`A · ${defA.name}. ${defA.definition} B · ${defB.name}. ${defB.definition}`;
   let text='';
   if(!a?.available||!b?.available||a.stats?.mean==null||b.stats?.mean==null)text='Una de las imágenes no tiene información útil para esta ventana. La ausencia de datos no significa ausencia de vegetación ni de daño.';
-  else if(ia!==ib)text='Se comparan variables diferentes. Aunque los colores se parezcan, no tienen el mismo significado. Revisa la leyenda de cada lado y compara cada índice consigo mismo en otra fecha.';
+  else if(ia!==ib)text='Se comparan variables diferentes. Aunque los colores se parezcan, no tienen el mismo significado. Conviene revisar la leyenda de cada lado y comparar cada índice consigo mismo en otra fecha.';
   else if(ia==='dNBR') {
     text=`A resta NBR del ${numericDate(a.date)} al de la referencia del ${numericDate(a.referenceDate)}; su promedio es ${fmt(a.stats.mean)}. B usa la referencia del ${numericDate(b.referenceDate)} y la imagen del ${numericDate(b.date)}; su promedio es ${fmt(b.stats.mean)}.`;
     if(Number(state.leftPeriod)<0&&Number(state.rightPeriod)<0)text+=' Las etiquetas de días anteriores indican qué referencia se eligió: no son mediciones del daño antes del fuego.';
@@ -305,12 +363,12 @@ function renderCitizenReading() {
     text=`El promedio de la parte observada es ${fmt(av)} en A (${numericDate(a.date)}) y ${fmt(bv)} en B (${numericDate(b.date)}). `;
     if(a.date===b.date)text+='Las dos ventanas eligieron la misma toma; no son dos observaciones independientes.';
     else if(b.date<a.date)text+='B es una imagen anterior a A. Conviene ordenar las fechas reales antes de interpretar una subida o una caída.';
-    else if(Math.abs(bv-av)<.001)text+='Los promedios son muy parecidos a esta precisión. Revisa también la variación de los cuadros.';
+    else if(Math.abs(bv-av)<.001)text+='Los promedios son muy parecidos a esta precisión. Conviene revisar también la variación de los cuadros.';
     else text+=bv<av?defA.fall:defA.rise;
   }
   $('reading-comparison').textContent=text;
   const sameSensor=a?.sensor&&b?.sensor&&a.sensor===b.sensor;
-  $('reading-caution').textContent=`Cada promedio reúne sólo los cuadros válidos de su imagen: pueden ser partes distintas del lugar. ${sameSensor?'Las dos imágenes indican el mismo sensor, pero eso no elimina efectos de nubes, sombras, relieve o estación del año.':'Revisa si cambió el sensor; los tamaños de cuadro y las respuestas de las bandas pueden ser diferentes.'} Los índices comparten bandas de luz: su coincidencia ayuda a interpretar, pero no equivale a varias pruebas independientes. En dNBR también importa qué imagen se escogió como referencia. Las fechas del inventario pueden corresponder a seguimientos.`;
+  $('reading-caution').textContent=`Cada promedio reúne sólo los cuadros válidos de su imagen: pueden ser partes distintas del lugar. ${sameSensor?'Las dos imágenes indican el mismo sensor, pero eso no elimina efectos de nubes, sombras, relieve o estación del año.':'Conviene revisar si cambió el sensor; los tamaños de cuadro y las respuestas de las bandas pueden ser diferentes.'} Los índices comparten bandas de luz: su coincidencia ayuda a interpretar, pero no equivale a varias pruebas independientes. En dNBR también importa qué imagen se escogió como referencia. Las fechas del inventario pueden corresponder a seguimientos.`;
 }
 
 function renderStats(side, obs) {
@@ -472,7 +530,7 @@ async function downloadJPEG(url, filename, button) {
     setTimeout(() => URL.revokeObjectURL(objectURL), 1000);
   } catch (error) {
     if (objectURL) URL.revokeObjectURL(objectURL);
-    toast('No pudimos preparar el JPEG. Prueba otra vez o abre la imagen ampliada.');
+    toast('No se pudo preparar el JPEG. Pruebe otra vez o abra la imagen ampliada.');
     console.error(error);
   } finally {
     button.disabled = false;
@@ -485,54 +543,89 @@ function drawChart() {
   const canvas = $('series-chart');
   const width = canvas.clientWidth;
   if (!width) return;
-  const height = 210, ratio = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.floor(width * ratio); canvas.height = height * ratio;
+  const height = 290, ratio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(width * ratio); canvas.height = height * ratio; canvas.style.height = `${height}px`;
   const ctx = canvas.getContext('2d');
   ctx.scale(ratio, ratio);
+  const family = getComputedStyle(document.body).fontFamily;
+  const font = (size, weight = 400) => `${weight} ${size}px ${family}`;
   const index = $('chart-index').value;
   const isDnbr = index === 'dNBR';
-  $('chart-title').textContent = isDnbr ? 'dNBR: dos formas de comparar las fotos' : 'El índice a través de las fechas';
+  const main = isDnbr ? '#FF9000' : '#339933', mainDark = isDnbr ? '#B35F00' : '#1E6B2A';
+  $('chart-title').textContent = isDnbr ? 'dNBR: dos formas de comparar las fotos' : `${INDEX_NAMES[index] || index} a través de las fechas`;
   $('chart-caption').textContent = isDnbr
-    ? 'A la izquierda cambia la referencia previa; la foto posterior queda fija. A la derecha cambia la imagen comparada. Revisa ambas fechas de cada par: estos grupos no forman una sola serie temporal.'
-    : 'Promedios de las imágenes disponibles para este registro.';
+    ? 'A la izquierda cambia la referencia previa y la foto posterior queda fija. A la derecha cambia la imagen comparada. Los dos grupos no forman una sola serie temporal.'
+    : 'Promedio de los cuadros con información en cada momento. Los anillos naranja (A) y azul (B) señalan las fechas que se comparan en el mapa.';
   const points = PERIODS.map((p) => ({ p, row: state.detail.periods[p]?.[index] }));
-  const values = points.filter((p) => p.row?.available && Number.isFinite(p.row.stats.mean)).map((p) => p.row.stats.mean);
-  const chartLeft = 48, right = width - 18, top = isDnbr ? 32 : 13, bottom = height - 34;
-  const min = values.length ? Math.floor((Math.min(...values) - .05) * 10) / 10 : -1;
-  const max = values.length ? Math.ceil((Math.max(...values) + .05) * 10) / 10 : 1;
+  const ok = (pt) => pt.row?.available && Number.isFinite(pt.row.stats?.mean);
+  const values = points.filter(ok).map((pt) => pt.row.stats.mean);
+  const left = 54, right = width - 22, top = 46, bottom = height - 52;
+  let lo = values.length ? Math.min(...values) : -1, hi = values.length ? Math.max(...values) : 1;
+  if (isDnbr) { lo = Math.min(lo, 0); hi = Math.max(hi, 0.1); }
+  const span = Math.max(hi - lo, 0.1);
+  const step = [0.05, 0.1, 0.2, 0.25, 0.5].find((st) => span / st <= 4) || 0.5;
+  const min = Math.floor((lo - span * 0.08) / step) * step, max = Math.ceil((hi + span * 0.12) / step) * step;
+  const ticks = Math.round((max - min) / step);
   const y = (v) => bottom - (v - min) / (max - min || 1) * (bottom - top);
-  const x = (i) => chartLeft + i / 7 * (right - chartLeft);
-  ctx.font = '11px Arial'; ctx.textBaseline = 'middle';
-  for (let i = 0; i <= 4; i++) {
-    const value = min + (max - min) * i / 4;
-    ctx.strokeStyle = '#e7ece5'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(chartLeft, y(value)); ctx.lineTo(right, y(value)); ctx.stroke();
-    ctx.fillStyle = '#7a897c'; ctx.textAlign = 'right'; ctx.fillText(fmt(value, 2), chartLeft - 9, y(value));
+  const x = (i) => left + (i + 0.5) / 8 * (right - left);
+  const split = (x(3) + x(4)) / 2;
+  // bandas de contexto
+  ctx.fillStyle = '#F0F9EA'; ctx.fillRect(left, top - 30, split - left, bottom - top + 30);
+  ctx.fillStyle = '#E5F6FE'; ctx.fillRect(split, top - 30, right - split, bottom - top + 30);
+  ctx.font = font(12, 700); ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#1E6B2A'; ctx.fillText(isDnbr ? 'Cambia la referencia previa' : 'Antes del registro', (left + split) / 2, top - 16);
+  ctx.fillStyle = '#00577F'; ctx.fillText(isDnbr ? 'Cambia la imagen comparada' : 'Día del registro y después', (split + right) / 2, top - 16);
+  // rejilla y eje
+  ctx.font = font(11); ctx.textAlign = 'right';
+  for (let k = 0; k <= ticks; k++) {
+    const v = min + step * k;
+    ctx.strokeStyle = 'rgba(64,64,64,.12)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(left, y(v)); ctx.lineTo(right, y(v)); ctx.stroke();
+    ctx.fillStyle = '#595959'; ctx.fillText(fmt(v, 2), left - 9, y(v));
   }
-  const divider = isDnbr ? (x(3) + x(4)) / 2 : x(4);
-  ctx.strokeStyle = '#b3c6aa'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(divider, top); ctx.lineTo(divider, bottom); ctx.stroke(); ctx.setLineDash([]);
-  if (isDnbr) {
-    ctx.textAlign = 'center'; ctx.fillStyle = '#65756e'; ctx.font = '10px Arial';
-    ctx.fillText('Referencia previa', (x(0) + x(3)) / 2, 12);
-    ctx.fillText('Imagen comparada', (x(4) + x(7)) / 2, 12);
-    ctx.font = '11px Arial';
+  if (min < 0 && max > 0) { ctx.strokeStyle = 'rgba(64,64,64,.45)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(left, y(0)); ctx.lineTo(right, y(0)); ctx.stroke(); }
+  ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(split, top - 30); ctx.lineTo(split, bottom); ctx.stroke();
+  // tramos continuos
+  const groups = isDnbr ? [[0, 1, 2, 3], [4, 5, 6, 7]] : [[0, 1, 2, 3, 4, 5, 6, 7]];
+  for (const g of groups) {
+    let run = [];
+    const flush = () => {
+      if (run.length > 1) {
+        const grad = ctx.createLinearGradient(0, top, 0, bottom);
+        grad.addColorStop(0, isDnbr ? 'rgba(255,144,0,.28)' : 'rgba(102,204,51,.30)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.beginPath(); ctx.moveTo(x(run[0]), bottom);
+        run.forEach((i) => ctx.lineTo(x(i), y(points[i].row.stats.mean)));
+        ctx.lineTo(x(run.at(-1)), bottom); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+        ctx.beginPath(); run.forEach((i, k) => (k ? ctx.lineTo : ctx.moveTo).call(ctx, x(i), y(points[i].row.stats.mean)));
+        ctx.strokeStyle = main; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+      }
+      run = [];
+    };
+    g.forEach((i) => { if (ok(points[i])) run.push(i); else flush(); });
+    flush();
   }
-  ctx.strokeStyle = '#3d724e'; ctx.lineWidth = 2;
-  let prior = false;
-  points.forEach((point, i) => {
-    if (isDnbr && i === 4) prior = false;
-    const valid = point.row?.available && Number.isFinite(point.row.stats.mean);
-    if (!valid) { prior = false; return; }
-    const yi = y(point.row.stats.mean);
-    if (prior) { ctx.lineTo(x(i), yi); ctx.stroke(); }
-    ctx.beginPath(); ctx.moveTo(x(i), yi); prior = true;
-  });
-  points.forEach((point, i) => {
-    ctx.textAlign = 'center'; ctx.fillStyle = '#71806f';
-    ctx.fillText(Number(point.p) === 0 ? 'Día 0' : `${isDnbr && Number(point.p) < 0 ? 'R' : ''}${Number(point.p) > 0 ? '+' : '−'}${Math.abs(Number(point.p))}`, x(i), bottom + 22);
-    if (point.row?.available && Number.isFinite(point.row.stats.mean)) {
-      ctx.beginPath(); ctx.arc(x(i), y(point.row.stats.mean), 4.5, 0, Math.PI * 2); ctx.fillStyle = '#3e7a45'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = '#3d724e';
+  // puntos, valores y etiquetas
+  const picks = { A: state.leftIndex === index ? state.leftPeriod : null, B: state.rightIndex === index ? state.rightPeriod : null };
+  points.forEach((pt, i) => {
+    ctx.textAlign = 'center'; ctx.fillStyle = '#404040'; ctx.font = font(12, 600);
+    const label = Number(pt.p) === 0 ? 'Día 0' : `${isDnbr && Number(pt.p) < 0 ? 'Ref. ' : ''}${Number(pt.p) > 0 ? '+' : '−'}${Math.abs(Number(pt.p))} d`;
+    ctx.fillText(label, x(i), bottom + 20);
+    const shown = isDnbr && Number(pt.p) < 0 ? pt.row?.referenceDate : pt.row?.date;
+    ctx.font = font(10); ctx.fillStyle = '#808080';
+    ctx.fillText(shown ? numericDate(shown).slice(0, 5) : 'sin imagen', x(i), bottom + 36);
+    if (!ok(pt)) {
+      ctx.beginPath(); ctx.arc(x(i), bottom - 8, 5, 0, Math.PI * 2); ctx.strokeStyle = '#BFBFBF'; ctx.lineWidth = 2; ctx.setLineDash([2, 2]); ctx.stroke(); ctx.setLineDash([]);
+      return;
     }
+    const yi = y(pt.row.stats.mean);
+    for (const [tag, color] of [['A', '#FF9000'], ['B', '#00A7F4']]) {
+      if (picks[tag] === pt.p) {
+        ctx.beginPath(); ctx.arc(x(i), yi, tag === 'A' && picks.B === pt.p ? 15 : 11, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
+      }
+    }
+    ctx.beginPath(); ctx.arc(x(i), yi, 6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = mainDark; ctx.lineWidth = 3; ctx.stroke();
+    ctx.font = font(11, 700); ctx.fillStyle = mainDark;
+    ctx.fillText(fmt(pt.row.stats.mean, 2), x(i), yi - 18);
   });
   $('chart-description').textContent = points.map((p) => `${comparisonMoment(index, p.p)}: ${p.row?.available ? `${fmt(p.row.stats.mean)}${isDnbr ? `; referencia ${numericDate(p.row.referenceDate)}, imagen comparada ${numericDate(p.row.date)}` : ''}` : 'sin datos'}`).join('. ');
   canvas.setAttribute('aria-describedby', 'chart-description');
@@ -557,8 +650,8 @@ function exportEvent() {
 
 function bind() {
   $('portal-optical').addEventListener('click', (event) => { event.preventDefault(); $('workspace').scrollIntoView({ block: 'start' }); });
-  ['search', 'year-filter', 'town-filter'].forEach((id) => $(id).addEventListener(id === 'search' ? 'input' : 'change', drawDirectory));
-  $('reset-filter').onclick = () => { ['search', 'year-filter', 'town-filter'].forEach((id) => { $(id).value = ''; }); drawDirectory(); };
+  ['search', 'year-filter', 'town-filter', 'result-filter'].forEach((id) => $(id).addEventListener(id === 'search' ? 'input' : 'change', drawDirectory));
+  $('reset-filter').onclick = () => { ['search', 'year-filter', 'town-filter', 'result-filter'].forEach((id) => { $(id).value = ''; }); drawDirectory(); };
   for (const [id, key] of [['left-index', 'leftIndex'], ['right-index', 'rightIndex'], ['left-period', 'leftPeriod'], ['right-period', 'rightPeriod']]) $(id).onchange = () => { state[key] = $(id).value; updateComparison(); };
   $('swap').onclick = () => { [state.leftIndex, state.rightIndex] = [state.rightIndex, state.leftIndex]; [state.leftPeriod, state.rightPeriod] = [state.rightPeriod, state.leftPeriod]; updateComparison(); };
   $('swipe').oninput = (e) => { state.swipe = Number(e.target.value); clipLayers(); };
@@ -567,24 +660,25 @@ function bind() {
   $('basemap').onchange = (e) => setBase(e.target.value);
   $('fit-event').onclick = fitSelected;
   $('fit-all').onclick = () => map.fitBounds(L.latLngBounds(catalog.events.flatMap((event) => event.bounds)), { padding: [45, 45], animate: false });
-  $('fullscreen').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('map-stage').requestFullscreen(); } catch { toast('Tu navegador no permite ampliar el mapa a pantalla completa.'); } };
+  $('fullscreen').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('map-stage').requestFullscreen(); } catch { toast('El navegador no permite ampliar el mapa a pantalla completa.'); } };
   document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
   $('chart-index').onchange = drawChart;
   $('data-index').onchange = renderTable;
   $('plate-index').onchange = renderPlates;
   $('export-event').onclick = exportEvent;
   $('export-all').onclick = () => { const a = node('a'); a.href = catalog.metricsCsv || 'data/METRICAS_INDICES_147_INCENDIOS.csv'; a.download = 'METRICAS_INDICES_147_INCENDIOS.csv'; a.click(); };
-  $('share-link').onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('Enlace copiado con el registro y las capas seleccionadas.'); } catch { toast('Copia la dirección del navegador para compartir esta vista.'); } };
+  $('share-link').onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('Enlace copiado con el registro y las capas seleccionadas.'); } catch { toast('Copie la dirección del navegador para compartir esta vista.'); } };
   $('image-dialog').addEventListener('click', (event) => { if (event.target === $('image-dialog')) { const rect = $('image-dialog').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('image-dialog').close(); } });
   window.addEventListener('hashchange', () => { const id = readHash(); syncSelectors(); setView(state.view); selectEvent(id); });
-  window.addEventListener('resize', drawChart);
+  window.addEventListener('resize', () => { drawChart(); if (state.event) renderStudy(state.event.id); });
   document.querySelectorAll('[role="tab"]').forEach((tab, i, tabs) => tab.addEventListener('keydown', (e) => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; next.click(); next.focus(); }));
 }
 
 async function start() {
   try {
     catalog = await fetchJSON('data/catalog.json');
-    if (!window.L) throw new Error('La biblioteca del mapa no cargó. Recarga la página.');
+    try { study = await fetchJSON('data/valoracion.json'); } catch (error) { study = null; console.warn('Sin resumen del estudio', error); }
+    if (!window.L) throw new Error('La biblioteca del mapa no cargó. Recargue la página.');
     const id = readHash();
     setSelectors(); initMap(); bind();
     $('chart-index').value = state.leftIndex;
@@ -593,8 +687,8 @@ async function start() {
     setView(state.view);
     await selectEvent(id);
   } catch (error) {
-    $('event-name').textContent = 'No pudimos abrir el atlas';
-    $('event-date').textContent = 'Recarga esta página. Para una copia local, usa el servidor incluido en el proyecto.';
+    $('event-name').textContent = 'No se pudo abrir el atlas';
+    $('event-date').textContent = 'Recargue esta página. Para una copia local, use el servidor incluido en el proyecto.';
     $('event-list').replaceChildren(node('p', error.message, 'list-empty'));
     console.error(error);
   }

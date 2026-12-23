@@ -4,24 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <script>if(!location.hash&&!new URLSearchParams(location.search).has('guia')&&!new URLSearchParams(location.search).has('visor'))location.replace('inicio.html');</script>
-  <meta name="theme-color" content="#143b31">
+  <meta name="theme-color" content="#1E6B2A">
   <meta name="description" content="Explore los registros de incendios del Valle de Aburrá. Compare índices, imágenes previas y posteriores, estadísticas y cartografía con una cortina interactiva.">
   <title>Atlas de incendios | Valle de Aburrá</title>
-  <link rel="icon" href="brand/amva.png">
+  <link rel="icon" href="brand/favicon.png" sizes="64x64"><link rel="icon" href="brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/quick-guide.css">
-  <link rel="stylesheet" href="assets/portal-navigation.css?v=20261209-ciudadano">
-  <link rel="stylesheet" href="assets/lectura-ciudadana.css?v=20261209">
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261223">
+  <link rel="stylesheet" href="assets/style.css?v=20261223">
+  <link rel="stylesheet" href="assets/quick-guide.css?v=20261223">
+  <link rel="stylesheet" href="assets/portal-navigation.css?v=20261223">
+  <link rel="stylesheet" href="assets/lectura-ciudadana.css?v=20261223">
+  <link rel="stylesheet" href="assets/marca-amva.css?v=20261223">
   <script defer src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="assets/app.js?v=20261209-ciudadano"></script>
-  <script type="module" src="assets/quick-guide.js?v=20261209-ciudadano"></script>
+  <script type="module" src="assets/app.js?v=20261223"></script>
+  <script type="module" src="assets/quick-guide.js?v=20261223"></script>
 </head>
 <body>
   <a class="skip" href="#workspace">Saltar al mapa</a>
   <header class="masthead">
-    <a class="identity" href="#" aria-label="Atlas de incendios, inicio"><img src="brand/amva.png" alt="Área Metropolitana del Valle de Aburrá"><span>Área Metropolitana<small>Valle de Aburrá</small></span></a>
+    <a class="identity" href="#" aria-label="Atlas de incendios, inicio"><img src="brand/amva-logo.png" alt="Área Metropolitana del Valle de Aburrá"><span>Área Metropolitana<small>Valle de Aburrá</small></span></a>
     <span class="header-title">Atlas de incendios<small>Unidad de Gestión del Riesgo</small></span>
     <nav class="header-actions" aria-label="Consulta"><button class="text-button" id="help-open" aria-haspopup="dialog" aria-controls="help-dialog" aria-label="Abrir guía rápida"><span class="guide-help-icon" aria-hidden="true">?</span><span class="guide-help-label">Guía rápida</span></button><button class="outline-button" id="share-link">Compartir vista <span aria-hidden="true">↗</span></button></nav>
   </header>
@@ -38,24 +39,33 @@
   <main class="shell" id="workspace">
     <aside class="directory" aria-label="Buscar registros de incendio">
       <div class="directory-head"><span class="eyebrow">EL TERRITORIO EN EL TIEMPO</span><h1>Una mirada<br> al antes y después<span>.</span></h1><p>Imágenes, índices y cartografía de los incendios de cobertura vegetal.</p><div class="inventory-total"><strong id="inventory-count">147</strong><span>registros del inventario<small>2017–2026 · AMVA / SIATA</small></span></div></div>
-      <div class="filters"><label class="search-label" for="search">Buscar un lugar o número de ficha</label><div class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Picacho, Quitasol, 095…" autocomplete="off"></div><div class="filter-row"><label>Año<select id="year-filter"><option value="">Todos</option></select></label><label>Municipio<select id="town-filter"><option value="">Todos</option></select></label></div></div>
+      <div class="filters"><label class="search-label" for="search">Buscar un lugar o número de ficha</label><div class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Picacho, Quitasol, 095…" autocomplete="off"></div><div class="filter-row"><label>Año<select id="year-filter"><option value="">Todos</option></select></label><label>Municipio<select id="town-filter"><option value="">Todos</option></select></label></div><label class="result-filter">Resultado óptico<select id="result-filter"><option value="">Todos</option><option value="Confirmada">Afectación confirmada</option><option value="No confirmada">Cambio sin confirmar</option><option value="Compatible">Compatible sin verificación</option><option value="Insuficiente">Evidencia insuficiente</option></select></label></div>
       <div class="list-caption"><span id="result-count" role="status">Cargando registros…</span><button id="reset-filter" class="subtle-button">Restablecer</button></div>
+      <p class="dot-legend" aria-hidden="true"><span><i class="event-dot" data-v="Confirmada"></i>Confirmada</span><span><i class="event-dot" data-v="No confirmada"></i>Sin confirmar</span><span><i class="event-dot" data-v="Compatible"></i>Compatible</span><span><i class="event-dot" data-v="Insuficiente"></i>Insuficiente</span></p>
       <div id="event-list" class="event-list" aria-label="Registros encontrados"></div>
       <p class="directory-foot">Un registro puede corresponder a un incendio o a una visita de seguimiento. La ficha conserva la fecha del inventario.</p>
     </aside>
     <section class="workspace-content" aria-label="Explorar el registro seleccionado">
       <div class="event-heading"><div><p id="event-meta" class="eyebrow">INVENTARIO DE INCENDIOS</p><h2 id="event-name">Preparando el atlas</h2><p id="event-date" class="muted">Cargando los datos del inventario…</p></div><div class="area-figure"><strong id="event-area">—</strong><span>hectáreas registradas</span></div></div>
+      <section id="study-result" class="study-result" aria-labelledby="study-title" hidden>
+        <div class="study-top"><div><span class="eyebrow">RESULTADO DEL ESTUDIO</span><h3 id="study-title">Qué concluyó la verificación de este registro</h3><p>El análisis óptico compara el área registrada con su entorno y con el mismo lugar un año antes. El radar se contrasta con fechas o posiciones sin incendio.</p></div></div>
+        <div class="study-grid">
+          <article class="study-card optico" aria-labelledby="study-optical-title"><h4 id="study-optical-title">Imágenes ópticas</h4><span id="study-optical-badge" class="badge"></span><p id="study-optical-text"></p><div id="study-optical-meter" class="medidor"></div><details><summary>Interpretación del caso</summary><p id="study-optical-more"></p></details></article>
+          <article class="study-card radar" aria-labelledby="study-radar-title"><h4 id="study-radar-title">Radar</h4><span id="study-radar-badge" class="badge"></span><p id="study-radar-text"></p><details><summary>Interpretación del caso</summary><p id="study-radar-more"></p></details></article>
+        </div>
+        <p id="study-foot" class="study-foot"></p>
+      </section>
       <div class="view-bar"><div class="view-tabs" role="tablist" aria-label="Forma de consultar el incendio"><button role="tab" id="map-tab" aria-selected="true" aria-controls="map-view" data-view="map">Geovisor</button><button role="tab" id="plates-tab" aria-selected="false" aria-controls="plates-view" data-view="plates">Láminas AMVA</button><button role="tab" id="data-tab" aria-selected="false" aria-controls="data-view" data-view="data">Todos los datos</button></div><button id="export-event" class="text-button">Descargar datos CSV</button></div>
       <section id="map-view" role="tabpanel" aria-labelledby="map-tab">
         <div class="compare-controls"><div class="side-select side-a"><span class="side-tag">A</span><label>Índice izquierdo<select id="left-index"></select></label><label>Momento<select id="left-period"></select></label></div><button class="swap-button" id="swap" aria-label="Intercambiar las capas izquierda y derecha">⇄</button><div class="side-select side-b"><span class="side-tag">B</span><label>Índice derecho<select id="right-index"></select></label><label>Momento<select id="right-period"></select></label></div></div>
-        <section id="citizen-reading" class="citizen-reading" aria-labelledby="reading-title"><p class="eyebrow">EN PALABRAS SENCILLAS</p><h3 id="reading-title">Qué estás comparando</h3><p id="reading-definition">Elige un índice para conocer qué representa.</p><p id="reading-comparison"></p><details><summary>Qué revisar antes de sacar una conclusión</summary><p id="reading-caution"></p><p>Los números son índices, no porcentajes de agua o vegetación. Un índice bajo no predice por sí solo un incendio. Los colores se leen con su leyenda y no se comparan directamente entre índices diferentes.</p></details><a id="read-optical-story" href="aprender-optico.html#incendio=114">Entender este índice con un ejemplo</a></section>
+        <section id="citizen-reading" class="citizen-reading" aria-labelledby="reading-title"><p class="eyebrow">EN PALABRAS SENCILLAS</p><h3 id="reading-title">Qué se está comparando</h3><p id="reading-definition">Seleccione un índice para conocer qué representa.</p><p id="reading-comparison"></p><details><summary>Qué revisar antes de sacar una conclusión</summary><p id="reading-caution"></p><p>Los números son índices, no porcentajes de agua o vegetación. Un índice bajo no predice por sí solo un incendio. Los colores se leen con su leyenda y no se comparan directamente entre índices diferentes.</p></details><a id="read-optical-story" href="aprender-optico.html#incendio=114">Entender este índice con un ejemplo</a></section>
         <div class="map-stage" id="map-stage"><div id="map" role="region" aria-label="Mapa con cortina para comparar las capas A y B"></div><div class="map-toolbar"><button id="fit-event" title="Acercar al incendio" aria-label="Acercar al incendio">⌖</button><button id="fit-all" title="Ver todo el inventario" aria-label="Ver todo el inventario">▦</button><button id="fullscreen" title="Ampliar mapa" aria-label="Ampliar mapa">⛶</button></div><div class="basemap-switch"><label for="basemap" class="sr-only">Mapa de fondo</label><select id="basemap"><option value="satellite">Satélite</option><option value="streets">Mapa claro</option><option value="none">Sin fondo</option></select></div><div class="layer-label left-layer-label"><b>A</b><span id="left-map-label">—</span></div><div class="layer-label right-layer-label"><b>B</b><span id="right-map-label">—</span></div><div class="swipe-line" id="swipe-line"><span aria-hidden="true">‹ ›</span></div><input type="range" class="swipe-input" id="swipe" min="0" max="100" step="1" value="50" aria-label="Posición de la cortina de comparación"><div class="map-empty" id="left-empty" hidden></div><div class="map-empty right-empty" id="right-empty" hidden></div><div class="map-bottom"><div class="opacity-box"><label for="opacity">Color del índice</label><input id="opacity" type="range" min="10" max="100" value="85" aria-label="Opacidad de los índices"></div><div class="legend" id="legend"></div></div><div class="loading-map" id="map-loading" hidden>Cargando las capas…</div></div>
-        <div class="map-caption"><span>Arrastra la cortina para comparar. Puedes mover y acercar el mapa.</span><span>La imagen de fondo es de contexto.</span></div>
+        <div class="map-caption"><span>Arrastre la cortina para comparar. El mapa se puede mover y acercar.</span><span>La imagen de fondo es de contexto.</span></div>
         <div class="time-strip"><div class="time-title"><strong>Recorrer las fechas</strong><label for="timeline-side">Aplicar a<select id="timeline-side"><option value="right">B · derecha</option><option value="left">A · izquierda</option></select></label></div><div id="timeline" class="timeline" aria-label="Fechas antes y después del registro"></div></div>
         <div class="statistics-heading"><div><span class="eyebrow">SOBRE EL ÁREA REGISTRADA</span><h3>Qué muestran los píxeles</h3></div><span class="units-note">Índices sin unidades</span></div>
         <div class="stat-comparison"><article id="stats-left" class="stat-side"></article><article id="stats-right" class="stat-side"></article></div>
         <div class="evolution"><div class="section-top"><div><h3 id="chart-title">El índice a través de las fechas</h3><p id="chart-caption">Promedios de las imágenes disponibles para este registro.</p></div><label class="inline-select">Índice<select id="chart-index"></select></label></div><canvas id="series-chart" height="230" role="img" aria-label="Promedio del índice en las ocho comparaciones"></canvas><div id="chart-description" class="sr-only"></div></div>
-        <p class="comparison-note">Cada cifra describe sus píxeles válidos. Revisa la fecha real, el sensor y el área visible antes de interpretar diferencias entre momentos. El dNBR también depende de la foto previa que se utilizó.</p>
+        <p class="comparison-note">Cada cifra describe sus píxeles válidos. Conviene revisar la fecha real, el sensor y el área visible antes de interpretar diferencias entre momentos. El dNBR también depende de la foto previa que se utilizó.</p>
       </section>
       <section id="plates-view" role="tabpanel" aria-labelledby="plates-tab" hidden><div class="section-top"><div><h3>Los cuatro tiempos, en una lámina</h3><p>Cartografía AMVA del mismo registro, con fechas y convenciones.</p></div><label class="inline-select">Índice<select id="plate-index"></select></label></div><div class="plate-grid" id="plate-grid"></div><p class="comparison-note">Los PDF para consulta conservan la composición del plano. Los paneles grises señalan las imágenes o pares que faltaron.</p></section>
       <section id="data-view" role="tabpanel" aria-labelledby="data-tab" hidden><div class="section-top"><div><h3>Estadísticas por fecha e índice</h3><p>Valores conservados del atlas original.</p></div><label class="inline-select">Índice<select id="data-index"></select></label></div><div class="table-scroll"><table id="all-stats"><caption class="sr-only">Estadísticas de los ocho momentos</caption><thead><tr><th>Momento</th><th>Foto real</th><th>Sensor</th><th>Promedio</th><th>Mínimo</th><th>Máximo</th><th>Desviación</th><th>Mediana</th><th>P25</th><th>P75</th><th>Píxeles</th><th>Área útil</th><th>Referencia dNBR</th></tr></thead><tbody></tbody></table></div><p class="comparison-note">La desviación estándar muestra cuánto varían los píxeles alrededor del promedio. P25 y P75 delimitan la mitad central de los valores. Los espacios sin cifra corresponden a datos que faltaron.</p><button id="export-all" class="primary-button">Descargar métricas de los 147 registros</button></section>
@@ -64,21 +74,21 @@
   </main>
   <dialog id="help-dialog" class="quick-guide" aria-labelledby="quick-guide-title" aria-describedby="guide-intro">
     <header class="guide-header">
-      <div class="guide-brand"><img src="brand/amva.png" alt="Área Metropolitana del Valle de Aburrá"><span>Atlas de incendios<small>Unidad de Gestión del Riesgo</small></span></div>
+      <div class="guide-brand"><img src="brand/amva-logo.png" alt="Área Metropolitana del Valle de Aburrá"><span>Atlas de incendios<small>Unidad de Gestión del Riesgo</small></span></div>
       <button type="button" id="guide-close" class="dialog-close" aria-label="Cerrar guía rápida">×</button>
       <p class="guide-eyebrow">UNA GUÍA PARA EMPEZAR</p>
-      <h2 id="quick-guide-title" tabindex="-1">Bienvenido al Atlas de incendios</h2>
-      <p id="guide-intro">Encuentra un registro, compara sus imágenes y consulta los resultados. Estos seis pasos te muestran dónde está cada herramienta.</p>
+      <h2 id="quick-guide-title" tabindex="-1">Le damos la bienvenida al Atlas de incendios</h2>
+      <p id="guide-intro">Encuentre un registro, compare sus imágenes y consulte los resultados. Estos seis pasos muestran dónde está cada herramienta.</p>
     </header>
     <div class="guide-body">
       <div class="guide-layout">
         <nav class="guide-menu" aria-label="Pasos de la guía rápida">
-        <button type="button" class="guide-step" data-guide-step="0" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">1</span><span><strong>Busca un registro</strong><small>Lugar, año y municipio</small></span></button>
-        <button type="button" class="guide-step" data-guide-step="1" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">2</span><span><strong>Compara imágenes</strong><small>Dos lados, un mismo terreno</small></span></button>
-        <button type="button" class="guide-step" data-guide-step="2" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">3</span><span><strong>Revisa las fechas</strong><small>La toma real de cada imagen</small></span></button>
-        <button type="button" class="guide-step" data-guide-step="3" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">4</span><span><strong>Consulta las cifras</strong><small>Valores y cobertura útil</small></span></button>
-        <button type="button" class="guide-step" data-guide-step="4" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">5</span><span><strong>Descarga resultados</strong><small>Láminas, imágenes y datos</small></span></button>
-        <button type="button" class="guide-step" data-guide-step="5" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">6</span><span><strong>Comparte tu vista</strong><small>El enlace de la consulta</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="0" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">1</span><span><strong>Buscar un registro</strong><small>Lugar, año y municipio</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="1" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">2</span><span><strong>Comparar imágenes</strong><small>Dos lados, un mismo terreno</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="2" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">3</span><span><strong>Revisar las fechas</strong><small>La toma real de cada imagen</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="3" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">4</span><span><strong>Consultar las cifras</strong><small>Valores y cobertura útil</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="4" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">5</span><span><strong>Descargar resultados</strong><small>Láminas, imágenes y datos</small></span></button>
+        <button type="button" class="guide-step" data-guide-step="5" aria-controls="guide-content"><span class="guide-step-number" aria-hidden="true">6</span><span><strong>Compartir la vista</strong><small>El enlace de la consulta</small></span></button>
         </nav>
         <section id="guide-content" class="guide-content" aria-labelledby="guide-step-title">
           <div class="guide-step-heading"><span id="guide-step-count" class="guide-kicker" role="status" aria-live="polite" aria-atomic="true">Paso 1 de 6</span><h3 id="guide-step-title" tabindex="-1"></h3></div>
@@ -88,7 +98,7 @@
         </section>
       </div>
       <p class="guide-example">Ejemplo de navegación: Picacho, ficha 114. Las mismas herramientas permiten consultar los demás registros.</p>
-      <details class="guide-definitions"><summary>Qué significan los índices y cómo se interpretan</summary><dl><dt>NDVI</dt><dd>Ayuda a leer el verdor de la vegetación.</dd><dt>SAVI</dt><dd>También describe el verdor, con un ajuste por el suelo que queda visible.</dd><dt>NDII</dt><dd>Da una pista sobre la humedad de la vegetación. También puede cambiar por el suelo y las hojas visibles.</dd><dt>NBR</dt><dd>Describe el estado de la vegetación y el suelo en una imagen.</dd><dt>dNBR</dt><dd>Es NBR de la referencia previa menos NBR de la imagen comparada. Un valor positivo indica que NBR bajó entre esas dos fotos. La ficha muestra ambas fechas. En los cuatro periodos anteriores cambia la referencia de antes y se mantiene fija la foto posterior: así vemos cuánto influye la referencia elegida. Los puntos del día del registro y posteriores corresponden a otros pares. Por eso los dos grupos se presentan separados en la gráfica y no deben leerse como una sola evolución en el tiempo.</dd></dl><p>Los valores se calculan en el área visible. La resolución es de 20 m para Sentinel-2 y 30 m para Landsat. Una fecha de registro puede ser una visita posterior al fuego. Los mapas y los índices ayudan a orientar la revisión en campo.</p><p class="guide-foot">Los colores de cada índice mantienen una escala fija entre fechas. Al comparar índices diferentes, revisa ambas leyendas.</p></details>
+      <details class="guide-definitions"><summary>Qué significan los índices y cómo se interpretan</summary><dl><dt>NDVI</dt><dd>Ayuda a leer el verdor de la vegetación.</dd><dt>SAVI</dt><dd>También describe el verdor, con un ajuste por el suelo que queda visible.</dd><dt>NDII</dt><dd>Da una pista sobre la humedad de la vegetación. También puede cambiar por el suelo y las hojas visibles.</dd><dt>NBR</dt><dd>Describe el estado de la vegetación y el suelo en una imagen.</dd><dt>dNBR</dt><dd>Es NBR de la referencia previa menos NBR de la imagen comparada. Un valor positivo indica que NBR bajó entre esas dos fotos. La ficha muestra ambas fechas. En los cuatro periodos anteriores cambia la referencia de antes y se mantiene fija la foto posterior: así vemos cuánto influye la referencia elegida. Los puntos del día del registro y posteriores corresponden a otros pares. Por eso los dos grupos se presentan separados en la gráfica y no deben leerse como una sola evolución en el tiempo.</dd></dl><p>Los valores se calculan en el área visible. La resolución es de 20 m para Sentinel-2 y 30 m para Landsat. Una fecha de registro puede ser una visita posterior al fuego. Los mapas y los índices ayudan a orientar la revisión en campo.</p><p class="guide-foot">Los colores de cada índice mantienen una escala fija entre fechas. Al comparar índices diferentes, conviene revisar ambas leyendas.</p></details>
     </div>
     <footer class="guide-footer">
       <label class="guide-preference"><input type="checkbox" id="guide-dismiss"><span>No volver a mostrar al iniciar<small>En este navegador</small></span></label>
@@ -97,6 +107,20 @@
   </dialog>
   <dialog id="image-dialog"><form method="dialog"><button class="dialog-close" aria-label="Cerrar lámina">×</button></form><img id="full-plate" alt="Lámina AMVA ampliada"></dialog>
   <div id="toast" role="status" hidden></div>
-  <noscript>Activa JavaScript para explorar el geovisor. Las láminas PDF se encuentran en la carpeta media de este sitio.</noscript>
+  <footer class="pata-amva" aria-label="Información institucional">
+    <svg class="pata-onda" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1440v8c-170 34-360 40-560 22S470-6 290 10 60 40 0 34Z" fill="#ffffff"/><path d="M0 34c60 6 170-8 290-24 180-16 390 2 590 20s390 12 560-22" fill="none" stroke="#66CC33" stroke-width="4"/></svg>
+    <div class="pata-contenido">
+      <div class="pata-texto"><strong>Geoportal de incendios de cobertura vegetal</strong><span>Unidad de Gestión del Riesgo · Inventario AMVA / SIATA, 2017–2026.</span><span>Consulta pública con fines informativos. Los mapas orientan la revisión técnica y la verificación en campo.</span></div>
+      <ul class="pata-contacto">
+        <li class="red">@areametropol</li>
+        <li><a href="https://www.metropol.gov.co" rel="noopener">www.metropol.gov.co</a></li>
+        <li>604 385 60 00</li>
+        <li>Carrera 53 N° 40A-31 · Medellín, Antioquia, Colombia</li>
+      </ul>
+      <a class="pata-logo" href="https://www.metropol.gov.co" rel="noopener" aria-label="Sitio del Área Metropolitana del Valle de Aburrá"><img src="brand/amva-logo.png" width="92" height="92" alt="Área Metropolitana del Valle de Aburrá"></a>
+    </div>
+    <p class="pata-legal">Área Metropolitana del Valle de Aburrá · Fuentes satelitales: Sentinel-2, Landsat, Sentinel-1 y NISAR.</p>
+  </footer>
+  <noscript>Active JavaScript para explorar el geovisor. Las láminas PDF se encuentran en la carpeta media de este sitio.</noscript>
 </body>
 </html>
