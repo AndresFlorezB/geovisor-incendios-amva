@@ -41,8 +41,8 @@ function opticalURL() {
 function updateLinks() {
   for (const a of document.querySelectorAll('[data-optical]')) a.href = opticalURL();
   for (const a of document.querySelectorAll('a[href^="./inicio.html"]')) a.href = `./inicio.html?incendio=${encodeURIComponent(state.id)}`;
-  $('radar-link').href = `https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/#${new URLSearchParams({ registro: String(state.id), vista: 'explorar' })}`;
-  $('final-radar').href = `https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/#${new URLSearchParams({ registro: String(state.id), vista: 'aprender' })}`;
+  $('radar-link').href = `./radar/#${new URLSearchParams({ registro: String(state.id), vista: 'explorar' })}`;
+  $('final-radar').href = `./radar/#${new URLSearchParams({ registro: String(state.id), vista: 'aprender' })}`;
 }
 function renderIndex() {
   const info = INFO[state.index];

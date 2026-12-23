@@ -1,0 +1,17 @@
+{
+  "package": "fflate",
+  "version": "0.8.4",
+  "source": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz",
+  "integrity": "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==",
+  "license": "MIT",
+  "files": {
+    "fflate.min.js": {
+      "bytes": 34293,
+      "sha256": "f1207c7b7730d0138d47f46498c8fcfbf55dcfd0a9c76aeafa3c9c1d8b0abc60"
+    },
+    "LICENSE": {
+      "bytes": 1069,
+      "sha256": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551"
+    }
+  }
+}

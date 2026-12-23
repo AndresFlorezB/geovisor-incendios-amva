@@ -21,10 +21,10 @@ const cache = new Map();
 const overlays = { left: null, right: null };
 let catalog, map, boundary, allEvents, currentBase, pending = 0, timer;
 
-const RADAR_PORTAL = 'https://radar-incendios-amva-2026.tenderglint128.chatgpt.site/';
+const RADAR_PORTAL = './radar/';
 function radarPortalURL(id, view) {
   const parsed = Number(id), fid = Number.isInteger(parsed) && parsed > 0 && parsed <= 147 ? parsed : 129;
-  const target = new URL(RADAR_PORTAL);
+  const target = new URL(RADAR_PORTAL, document.baseURI);
   target.hash = new URLSearchParams({ registro: String(fid), vista: view === 'aprender' ? 'aprender' : 'explorar' });
   return target.href;
 }
